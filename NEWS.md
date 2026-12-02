@@ -1,3 +1,11 @@
+# rdiversity 2.3.1
+
+* `dist2sim()` now gives a similarity of 1, not `NaN`, when every distance is zero
+  and `normalise = TRUE`: types no distance apart are as similar as a type is to
+  itself
+* `dist2sim()` now gives an error for a `max_d` of zero when any distance is above
+  zero
+
 # rdiversity 2.3.0
 
 * Fixed `repartition()` for non-phylogenetic metacommunities: it previously passed a

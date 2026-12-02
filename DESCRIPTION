@@ -1,8 +1,8 @@
 Package: rdiversity
 Type: Package
 Title: Measurement and Partitioning of Similarity-Sensitive Biodiversity
-Version: 2.3.0
-Date: 2026-07-15
+Version: 2.3.1
+Date: 2026-12-02
 Authors@R: c(person("Sonia", "Mitchell", email = "sonia.mitchell@glasgow.ac.uk",
                   role = c("aut"), comment = c(ORCID = "0000-0003-1536-2066")),
              person("Richard", "Reeve", email = "richard.reeve@glasgow.ac.uk",
@@ -77,4 +77,4 @@ Collate:
     'taxvec.R'
     'tbar.R'
     'zmatrix.R'
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

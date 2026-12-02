@@ -17,7 +17,9 @@ or "exponential"}
 \item{normalise}{object of class \code{logical}, which when TRUE will
 normalise distances to one}
 
-\item{max_d}{object of class \code{numeric}}
+\item{max_d}{object of class \code{numeric}; the distance that distances
+are divided by when \code{normalise} is TRUE, by default the largest
+distance. It can be zero only when every distance is zero}
 }
 \value{
 \code{dist2sim(x)} returns an object of class \code{similarity}.
@@ -28,5 +30,8 @@ Converts \code{distance} objects into \code{similarity} objects.
 \details{
 Distances can be transformed either *linearly* or *exponentially*. That is
 \code{1 - k * dist} for non-negative values, or \code{exp(-k * dist)},
-respectively. If \code{normalise} is true, then \code{dist = dist/max_d}.
+respectively. If \code{normalise} is true, then \code{dist = dist/max_d},
+where \code{max_d} is by default the largest distance. A \code{max_d} of
+zero is accepted only when every distance is zero. The distances are then
+left as they are, so that types no distance apart have a similarity of 1.
 }
