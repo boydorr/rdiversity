@@ -33,6 +33,49 @@ test_that("dist2sim() normalises by the largest distance and then transforms", {
   expect_equivalent(rescaled@similarity, 1 - d / 8)
 })
 
+test_that("dist2sim() applies the linear transform by default", {
+  linear <- dist2sim(distance(d), "linear")
+  default <- dist2sim(distance(d))
+  expect_equal(default@similarity, linear@similarity)
+  expect_equal(default@parameters$transform, "linear")
+
+  tax_distance <- c(Species = 0, Genus = 1, Other = 2)
+  by_row <- dist2sim(tax2dist(lookup, tax_distance, FALSE))
+  expect_equivalent(by_row@components$tax_similarity, c(1, 0.5, 0))
+  expect_equal(by_row@parameters$transform, "linear")
+})
+
+test_that("dist2sim() refuses a transform that it does not know", {
+  refusal <- "`transform` must be \"linear\" or \"exponential\""
+  unknown <- list("sqrt", "", "Linear", "linearly", NA_character_, 1, c("linear", "exponential"))
+  for (transform in unknown) {
+    expect_error(dist2sim(distance(d), transform), refusal, fixed = TRUE)
+  }
+
+  tax_distance <- c(Species = 0, Genus = 1, Other = 2)
+  precomputed <- tax2dist(lookup, tax_distance)
+  by_row <- tax2dist(lookup, tax_distance, FALSE)
+  for (transform in c("sqrt", "")) {
+    expect_error(dist2sim(precomputed, transform), refusal, fixed = TRUE)
+    expect_error(dist2sim(by_row, transform), refusal, fixed = TRUE)
+  }
+})
+
+test_that("dist2sim() takes the first letters of a transform's name", {
+  linear <- dist2sim(distance(d), "l")
+  expect_equivalent(linear@similarity, 1 - d / 4)
+  expect_equal(linear@parameters$transform, "linear")
+
+  exponential <- dist2sim(distance(d), "exp")
+  expect_equivalent(exponential@similarity, exp(-d / 4))
+  expect_equal(exponential@parameters$transform, "exponential")
+
+  tax_distance <- c(Species = 0, Genus = 1, Other = 2)
+  by_row <- dist2sim(tax2dist(lookup, tax_distance, FALSE), "e")
+  expect_equivalent(by_row@components$tax_similarity, exp(-c(0, 0.5, 1)))
+  expect_equal(by_row@parameters$transform, "exponential")
+})
+
 test_that("types no distance apart have a similarity of 1", {
   for (transform in c("linear", "exponential")) {
     for (normalise in c(TRUE, FALSE)) {

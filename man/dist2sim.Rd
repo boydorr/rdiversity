@@ -4,13 +4,13 @@
 \alias{dist2sim}
 \title{Distance to similarity}
 \usage{
-dist2sim(dist, transform, k = 1, normalise = TRUE, max_d)
+dist2sim(dist, transform = "linear", k = 1, normalise = TRUE, max_d)
 }
 \arguments{
 \item{dist}{object of class \code{distance}}
 
-\item{transform}{object of class \code{character}, can be either "linear"
-or "exponential"}
+\item{transform}{object of class \code{character}, either "linear", the
+default, or "exponential"}
 
 \item{k}{scaling parameter}
 

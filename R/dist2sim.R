@@ -10,8 +10,8 @@
 #' left as they are, so that types no distance apart have a similarity of 1.
 #'
 #' @param dist object of class \code{distance}
-#' @param transform object of class \code{character}, can be either "linear"
-#' or "exponential"
+#' @param transform object of class \code{character}, either "linear", the
+#' default, or "exponential"
 #' @param k scaling parameter
 #' @param normalise object of class \code{logical}, which when TRUE will
 #' normalise distances to one
@@ -24,13 +24,14 @@
 #' @export
 #'
 dist2sim <- function(dist,
-                     transform,
+                     transform = "linear",
                      k = 1,
                      normalise = TRUE,
                      max_d) {
   if (!inherits(dist, "distance")) {
     stop("The argument `dist` must be of class `distance`.")
   }
+  transform <- check_transform(transform)
 
   # If a distance matrix is available, convert it into a similarity matrix
   if (length(dist@distance) != 0) {
@@ -40,13 +41,11 @@ dist2sim <- function(dist,
     # A max_d of zero is not divided by. Every distance is then zero, and
     # stays at zero, which gives a similarity of 1.
     if (normalise && !isTRUE(max_d == 0)) similarity <- similarity / max_d
-    if (transform == substr("linear", 1, nchar(transform))) {
+    if (transform == "linear") {
       similarity <- pmax(1 - k * similarity, 0)
-      transform <- "linear"
     }
-    if (transform == substr("exponential", 1, nchar(transform))) {
+    if (transform == "exponential") {
       similarity <- exp(-k * similarity)
-      transform <- "exponential"
     }
 
     return(new("similarity",
@@ -73,10 +72,10 @@ dist2sim <- function(dist,
       if (normalise && !isTRUE(max_d == 0)) {
         tax_similarity <- tax_similarity / max_d
       }
-      if (transform == substr("linear", 1, nchar(transform))) {
+      if (transform == "linear") {
         tax_similarity <- pmax(1 - k * tax_similarity, 0)
       }
-      if (transform == substr("exponential", 1, nchar(transform))) {
+      if (transform == "exponential") {
         tax_similarity <- exp(-k * tax_similarity)
       }
 
@@ -97,6 +96,29 @@ dist2sim <- function(dist,
       ))
     }
   }
+}
+
+
+#' Check the name of a transform
+#'
+#' \code{check_transform()} is used to validate \code{transform}, the name of
+#' the transform that \code{dist2sim()} applies. The name is "linear" or
+#' "exponential", or the first letters of one of them.
+#'
+#' @param transform object of class \code{character}; the name to check
+#'
+#' @return Returns the full name of the transform.
+#'
+#' @noRd
+#'
+check_transform <- function(transform) {
+  transforms <- c("linear", "exponential")
+  found <- if (length(transform) == 1) pmatch(transform, transforms) else NA
+  if (is.na(found)) {
+    stop("`transform` must be \"linear\" or \"exponential\".")
+  }
+
+  transforms[found]
 }
 
 

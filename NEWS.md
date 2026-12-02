@@ -5,6 +5,9 @@
   itself
 * `dist2sim()` now gives an error for a `max_d` of zero when any distance is above
   zero
+* `dist2sim()` now gives an error for a `transform` that is neither "linear" nor
+  "exponential", where it returned the distances unconverted. `transform` is now
+  "linear" by default
 * `phy2dist()` now loads the `ape` package itself, so it no longer fails when
   nothing else has loaded it. Where `ape` is not installed, the error says so
 
