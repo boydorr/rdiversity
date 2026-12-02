@@ -130,7 +130,10 @@ test_that("Setting depth to < 1 returns correct results", {
 
   c_partition <- partition[which(row.names(partition) %in%
     colnames(structure_matrix)), ]
-  expect_message(c_hs <- phy_abundance(c_partition, structure_matrix))
+  expect_warning(
+    c_hs <- phy_abundance(c_partition, structure_matrix),
+    "normalised to sum to 1"
+  )
 
   ps_ans <- cbind(
     A = c(0, 0, 0.6, 0.1, 0.4) / 3.7,

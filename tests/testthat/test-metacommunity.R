@@ -3,7 +3,7 @@ context("Testing metacommunity()")
 test_that("metacommunity() works for a single community", {
   pop <- c(1:5)
   names(pop) <- paste0("sp", 1:5)
-  expect_message(meta <- metacommunity(pop))
+  expect_silent(meta <- metacommunity(pop))
 
   ans <- matrix(c(1 / 15, 2 / 15, 1 / 5, 4 / 15, 1 / 3))
   rownames(ans) <- names(pop)
@@ -29,7 +29,7 @@ test_that("metacommunity() works in the naive-type case", {
   pop <- matrix(1:10, ncol = 2)
   row.names(pop) <- paste0("sp", 1:5)
   colnames(pop) <- c("A", "B")
-  expect_message(meta <- metacommunity(pop))
+  expect_silent(meta <- metacommunity(pop))
 
   ans <- matrix(c(1 / 55, 2 / 55, 3 / 55, 4 / 55, 1 / 11, 6 / 55, 7 / 55, 8 / 55, 9 / 55, 2 / 11),
     ncol = 2
@@ -80,12 +80,12 @@ test_that("metacommunity() works for taxonomic diversity", {
   # Precompute pairwise distances
   pc_dist <- tax2dist(lookup, tax_distance, TRUE)
   pc_sim <- dist2sim(pc_dist, "linear")
-  expect_message(pc_meta <- metacommunity(partition, pc_sim))
+  expect_silent(pc_meta <- metacommunity(partition, pc_sim))
 
   # Don't precompute pairwise distances
   dc_dist <- tax2dist(lookup, tax_distance, FALSE)
   dc_sim <- dist2sim(dc_dist, "linear")
-  expect_message(dc_meta <- metacommunity(partition, dc_sim))
+  expect_silent(dc_meta <- metacommunity(partition, dc_sim))
 
   # Test slots in dc_meta
   expect_true(length(dc_meta@similarity) == 0)

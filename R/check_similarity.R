@@ -1,6 +1,8 @@
 #' Check similarity matrix
 #'
-#' \code{check_similarity()} is used to validate similarity matrices.
+#' \code{check_similarity()} is used to validate similarity matrices. It stops
+#' if the matrix has a negative element or is not square. A matrix checked
+#' without a partition draws a warning if it has values above 1.
 #'
 #' @param similarity two-dimensional \code{matrix} of mode \code{numeric};
 #' contains pair-wise similarity between types.
@@ -26,6 +28,13 @@ check_similarity <- function(similarity, partition) {
 
   if (ncol(similarity) != nrow(similarity)) {
     stop("similarity matrix must be square.")
+  }
+
+  # similarity() checks a matrix without a partition, once, when it wraps it.
+  # Values above 1 are allowed. They are reported there, and not again each
+  # time the matrix is used.
+  if (missing(partition) && any(similarity > 1, na.rm = TRUE)) {
+    warning("similarity matrix has values above 1.")
   }
 
   if (!missing(partition)) {

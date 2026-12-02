@@ -16,7 +16,11 @@ test_that("repartition() with an explicit new_partition preserves shape", {
 })
 
 test_that("repartition() errors when dimensions change", {
-  expect_error(repartition(meta, pop[, 1, drop = FALSE]))
+  # One column of a partition does not sum to 1, which is reported first
+  expect_warning(
+    expect_error(repartition(meta, pop[, 1, drop = FALSE])),
+    "normalised to sum to 1"
+  )
 })
 
 test_that("repartition() shuffles all species when new_partition is missing", {

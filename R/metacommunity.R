@@ -216,6 +216,8 @@ setMethod(
       # generate a metacommunity object in the normal way
     } else if (similarity@dat_id == "phybranch") {
       components <- similarity@components
+      # Normalised here, so that a partition that needs it is reported once
+      partition <- check_partition(partition)
       ps <- phy_struct(components$tree, partition)
       return(chainsaw(
         partition = partition,

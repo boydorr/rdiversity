@@ -8,6 +8,12 @@
 * `dist2sim()` now gives an error for a `transform` that is neither "linear" nor
   "exponential", where it returned the distances unconverted. `transform` is now
   "linear" by default
+* `metacommunity()` now gives an error for a partition with a missing value, or one
+  that sums to zero, where it returned a metacommunity of missing values
+* A partition that does not sum to 1 is still normalised. Counts are now normalised
+  with nothing said, and any other values with a warning, where both drew a message
+* `similarity()` now gives a warning for a matrix with values above 1. The matrix
+  is used as it is
 * `phy2dist()` now loads the `ape` package itself, so it no longer fails when
   nothing else has loaded it. Where `ape` is not installed, the error says so
 
