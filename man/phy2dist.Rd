@@ -22,3 +22,7 @@ containing a \code{matrix} of pairwise tip-to-tip distances.
 \description{
 Converts any \code{phylo} object to a matrix of pairwise tip-to-tip distances.
 }
+\details{
+The distances are calculated by the \code{ape} package, which has to be
+installed. It does not have to be attached.
+}

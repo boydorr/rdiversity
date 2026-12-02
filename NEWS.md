@@ -5,6 +5,8 @@
   itself
 * `dist2sim()` now gives an error for a `max_d` of zero when any distance is above
   zero
+* `phy2dist()` now loads the `ape` package itself, so it no longer fails when
+  nothing else has loaded it. Where `ape` is not installed, the error says so
 
 # rdiversity 2.3.0
 
