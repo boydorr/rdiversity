@@ -91,21 +91,17 @@ test_that("metacommunity() works for taxonomic diversity", {
   expect_true(length(dc_meta@similarity) == 0)
   expect_true(is.matrix(dc_meta@similarity))
   expect_equal(dc_meta@similarity_components$precompute, FALSE)
-  expect_equal(dc_meta@similarity_components$ordinariness, "taxvec")
   expect_equal(dc_meta@similarity_components$tax_distance, tax_distance)
   expect_equivalent(
     dc_meta@similarity_components$tax_similarity,
     c(1, 0.75, 0.5, 0.25, 0)
   )
-  expect_equivalent(dc_meta@similarity_components$tax_id, c(198, 17, 104, 168))
-  expect_equivalent(
-    lapply(
-      dc_meta@similarity_components$tax_mask,
-      rdiversity:::bits_to_int
-    ),
-    list(Species = 255, Genus = 63, Family = 15, Subclass = 3)
+  expect_equal(
+    dc_meta@similarity_components$tax_groups,
+    matrix(c(1:4, rep(c(1L, 2L, 3L, 3L), 3)),
+      ncol = 4, dimnames = list(Species, c("Species", "Genus", "Family", "Subclass"))
+    )
   )
-  expect_equivalent(dc_meta@similarity_components$tax_bits, c(2, 2, 2, 2))
   expect_equal(dc_meta@similarity_parameters, list(
     transform = "linear",
     k = 1,

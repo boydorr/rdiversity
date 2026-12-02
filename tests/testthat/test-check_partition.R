@@ -94,17 +94,17 @@ test_that("a partition that needs normalising is reported once", {
     class = "phylo"
   )
   lookup <- data.frame(Species = species, Genus = c("g1", "g1", "g2"), stringsAsFactors = FALSE)
-  by_row <- dist2sim(tax2dist(lookup, c(Species = 0, Genus = 1, Other = 2), FALSE))
+  no_matrix <- dist2sim(tax2dist(lookup, c(Species = 0, Genus = 1, Other = 2), FALSE))
 
   expect_equal(count_warnings(metacommunity(floats)), 1)
   expect_equal(count_warnings(metacommunity(floats, similarity(z))), 1)
   expect_equal(count_warnings(metacommunity(floats, phy2branch(tree, floats))), 1)
-  expect_equal(count_warnings(metacommunity(floats, by_row)), 1)
+  expect_equal(count_warnings(metacommunity(floats, no_matrix)), 1)
 
   # Counts are reported on none of those paths
   counts <- 4 * floats
   expect_equal(count_warnings(metacommunity(counts)), 0)
   expect_equal(count_warnings(metacommunity(counts, similarity(z))), 0)
   expect_equal(count_warnings(metacommunity(counts, phy2branch(tree, counts))), 0)
-  expect_equal(count_warnings(metacommunity(counts, by_row)), 0)
+  expect_equal(count_warnings(metacommunity(counts, no_matrix)), 0)
 })

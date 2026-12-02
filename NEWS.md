@@ -16,6 +16,21 @@
   is used as it is
 * `phy2dist()` now loads the `ape` package itself, so it no longer fails when
   nothing else has loaded it. Where `ape` is not installed, the error says so
+* `metacommunity()` now gives the right diversity for a taxonomy from
+  `tax2dist(precompute_dist = FALSE)`. It now works from the abundance of each
+  taxon, and is very quick, even at scale
+* `tax2dist()` now takes a taxon to be its name together with the names of the
+  levels above it. Two species with the same epithet in two genera were taken to
+  be one species
+* `dist2sim()` now normalises a taxonomy with no distance matrix by the largest
+  distance between two of its species by default, as it does one with a matrix
+* `tax2dist()` now takes a taxonomy of one level, and its error for a missing name
+  says what is wrong
+* `tax2dist()` now gives an error for more than 10,000 species when
+  `precompute_dist` is not set, since their distance matrix takes over 0.8 GB.
+  `precompute_dist = FALSE` works without a matrix, and `precompute_dist = TRUE`
+  builds a matrix of any size
+* `tax2dist()` now builds its distance matrix far faster
 
 # rdiversity 2.3.0
 

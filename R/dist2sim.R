@@ -66,8 +66,11 @@ dist2sim <- function(dist,
       components <- dist@components
 
       tax_similarity <- components$tax_distance
-      if (missing(max_d)) max_d <- max(tax_similarity)
-      max_d <- check_max_d(max_d, tax_similarity)
+      # There is no matrix to take the largest distance from, so it comes
+      # from the groups of the species
+      largest <- tax_max_d(components)
+      if (missing(max_d)) max_d <- largest
+      max_d <- check_max_d(max_d, largest)
       # A max_d of zero is not divided by here either
       if (normalise && !isTRUE(max_d == 0)) {
         tax_similarity <- tax_similarity / max_d
@@ -81,7 +84,7 @@ dist2sim <- function(dist,
 
       new_components <- append(
         components,
-        list(tax_similarity = tax_similarity), 3
+        list(tax_similarity = tax_similarity), 2
       )
 
       return(new("similarity",

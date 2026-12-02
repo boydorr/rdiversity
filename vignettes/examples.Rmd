@@ -167,7 +167,7 @@ function:
 ```{r}
 d <- tax2dist(lookup, values)
 ```
-By default the `tax2dist()` argument `precompute_dist` is TRUE, such that a pairwise distance matrix is calculated automatically and is stored in `d@distance`. If the taxonomy is too large, `precompute_dist` can be set to FALSE, which enables pairwise taxonomic similarity to be calculated on the fly, in step 4. 
+By default the `tax2dist()` argument `precompute_dist` is TRUE, such that a pairwise distance matrix is calculated automatically and is stored in `d@distance`. If the taxonomy is too large, `precompute_dist` can be set to FALSE. No distance matrix is then stored, and the same diversity is calculated from the abundance of each taxon, in step 4. For more than 10,000 species `tax2dist()` gives an error unless `precompute_dist` is set. 
 
 3. Convert the distance object to similarity object (by means of a linear or exponential transform) using the `dist2sim()` function:
 ```{r}

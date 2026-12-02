@@ -20,7 +20,8 @@ Other = 4) from Shimatani.}
 When TRUE (by default) a distance matrix is generated and stored in slot
 \code{distance}, when FALSE no distance matrix is generated, and when numeric
 a distance matrix is generated until the number of species exceeds the
-defined value.}
+defined value. When it is not set, a taxonomy of more than 10,000 species
+is an error. TRUE generates a distance matrix of any size.}
 }
 \value{
 \code{tax2dist()} returns an object of class \code{distance}
@@ -28,6 +29,19 @@ containing a \code{matrix} of pairwise taxonomic distances
 }
 \description{
 Calculates taxonomic distances between species.
+}
+\details{
+Two species are at the distance of the lowest taxonomic level they share.
+A taxon is its name together with the names of the levels above it, so two
+species share a level only if they have the same name at that level and at
+every level above it. The same name can therefore be used in two higher
+taxa, as a species epithet is in two genera.
+
+Without a distance matrix, \code{metacommunity()} calculates the same
+diversity from the abundance of each taxon. That suits a taxonomy too large
+for a matrix. A matrix for 10,000 species takes 0.8 GB, so for more species
+than that \code{tax2dist()} gives an error unless \code{precompute_dist} is
+set.
 }
 \examples{
 # Create Lookup table

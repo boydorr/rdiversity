@@ -71,10 +71,8 @@ Collate:
     'smatrix.R'
     'summarise.R'
     'tax2dist.R'
-    'taxfac.R'
-    'taxid.R'
-    'taxmask.R'
-    'taxvec.R'
+    'tax_groups.R'
+    'tax_ordinariness.R'
     'tbar.R'
     'zmatrix.R'
 Config/roxygen2/version: 8.1.0

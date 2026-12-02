@@ -225,30 +225,20 @@ setMethod(
         depth = components$tree_depth
       ))
 
-      # .. otherwise calculate ordinariness line by line and generate
-      # a metacommunity object in the normal way
+      # .. otherwise calculate the ordinariness of a taxonomy from the groups
+      # of its species and generate a metacommunity object in the normal way
     } else {
-      components <- similarity@components
-
       # Calculate parameters
       type_abundance <- check_partition(partition)
       subcommunity_weights <- colSums(type_abundance) /
         sum(type_abundance)
       type_weights <- apply(type_abundance, 2, function(x) x / sum(x))
 
-      Zp.j <- lapply(seq_len(nrow(type_abundance)), function(x) {
-        tmp <- get(components$ordinariness)(similarity, x)
-        tmp <- matrix(tmp, nrow = 1)
-        tmp %*% type_abundance
-      })
-
-      Zp.j <- do.call(rbind.data.frame, Zp.j)
-      row.names(Zp.j) <- row.names(partition)
+      Zp.j <- tax_ordinariness(similarity, type_abundance)
 
       # Mark all of the species that have nothing similar as NaNs
       # because diversity of an empty group is undefined
       Zp.j[Zp.j == 0] <- NaN
-      Zp.j <- as.matrix(Zp.j)
 
       if (!is.matrix(type_weights)) {
         type_weights <- t(as.matrix(type_weights))
