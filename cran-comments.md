@@ -23,7 +23,7 @@ other packages are affected.
   * ubuntu-latest (R devel, release, oldrel-1)
   * windows-latest (R release)
   * macos-latest (R release)
-* R-hub v2 (linux, windows; R devel)
+* R-hub v2 (linux, windows, macos; R devel)
 
 ## R CMD check results
 
