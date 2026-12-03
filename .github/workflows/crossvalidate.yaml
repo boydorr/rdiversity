@@ -39,11 +39,11 @@ jobs:
           # itself while the tests run.
           extra-packages: any::ape, any::vegan, any::adiv, local::.
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: '1'
 
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
 
       - name: Cross-validate against the latest released Diversity.jl
         env:
