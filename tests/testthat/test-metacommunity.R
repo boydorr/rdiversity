@@ -153,6 +153,7 @@ test_that("metacommunity() works for taxonomic diversity", {
 
 
 test_that("metacommunity() works for phydist diversity", {
+  skip_if_not_installed("ape")
   set.seed(123)
   tree <- ape::rtree(5)
   tree$tip.label <- paste0("sp", 1:5)
@@ -199,6 +200,7 @@ test_that("metacommunity() works for phydist diversity", {
 
 
 test_that("metacommunity() works for phybranch diversity", {
+  skip_if_not_installed("ape")
   set.seed(123)
   tree <- ape::rtree(3)
   tree$tip.label <- paste0("sp", 1:3)

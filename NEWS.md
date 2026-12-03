@@ -37,6 +37,8 @@
   10,000 species is an error because of its size
 * `metacommunity()` no longer has a method for a similarity with no partition. It
   gave an error for every input
+* The citation of the package now gives its current version, and slips in the
+  README and in three help pages are corrected
 * `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with
   distances that do not decrease, ending with the distance of species that share no
   level. Anything else is an error. The distances were sorted, which cannot order

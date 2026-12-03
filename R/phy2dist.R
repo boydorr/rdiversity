@@ -15,7 +15,7 @@
 #' 10,000 species is an error because of its size. TRUE generates a distance
 #' matrix of any size.
 #'
-#' @return \code{phy2sim(x)} returns an object of class \code{distance}
+#' @return \code{phy2dist()} returns an object of class \code{distance}
 #' containing a \code{matrix} of pairwise tip-to-tip distances.
 #' @export
 #'

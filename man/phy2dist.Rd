@@ -19,7 +19,7 @@ species than a numeric value. When it is not set, a tree of more than
 matrix of any size.}
 }
 \value{
-\code{phy2sim(x)} returns an object of class \code{distance}
+\code{phy2dist()} returns an object of class \code{distance}
 containing a \code{matrix} of pairwise tip-to-tip distances.
 }
 \description{

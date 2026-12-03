@@ -33,7 +33,7 @@
 #' @field type_weights two-dimensional \code{matrix} of mode \code{numeric},
 #' with rows as types, columns as subcommunities, and elements containing
 #' weights of types within a subcommunity
-#' @field dat_ID object of class \code{character} denoting the type of diversity
+#' @field dat_id object of class \code{character} denoting the type of diversity
 #' being calculated. This can be "naive", "genetic", "taxonomic", and so on
 #' @field raw_abundance [Phylogenetic] two-dimensional \code{matrix} of mode
 #' \code{numeric} with rows as types, columns as subcommunities, and elements

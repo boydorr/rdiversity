@@ -1,6 +1,7 @@
 context("Testing the phylogenetic diversity measures")
 
 test_that("Answers match up with Leinster-Cobbold Appendix A", {
+  skip_if_not_installed("ape")
   # Ultrametric
   tree <- ape::read.tree(text = "(A:2,B:2)R:1;")
   partition <- c(0.6, 0.4)
@@ -57,6 +58,7 @@ test_that("Answers match up with Leinster-Cobbold Appendix A", {
 
 
 test_that("pmatrix is correct when tips belong to the same subcommunities", {
+  skip_if_not_installed("ape")
   # Using a specific example
   tree <- ape::read.tree(text = "(A:2,B:2)R:1;")
   partition <- cbind(A = c(1, 1), B = c(1, 0))

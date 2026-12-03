@@ -11,7 +11,7 @@
 #'
 #' @param dist object of class \code{distance}
 #' @param transform object of class \code{character}, either "linear", the
-#' default, or "exponential"
+#' default, or "exponential". The first letters of either name are enough
 #' @param k scaling parameter
 #' @param normalise object of class \code{logical}, which when TRUE will
 #' normalise distances to one

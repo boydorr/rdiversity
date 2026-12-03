@@ -10,7 +10,7 @@ dist2sim(dist, transform = "linear", k = 1, normalise = TRUE, max_d)
 \item{dist}{object of class \code{distance}}
 
 \item{transform}{object of class \code{character}, either "linear", the
-default, or "exponential"}
+default, or "exponential". The first letters of either name are enough}
 
 \item{k}{scaling parameter}
 

@@ -78,7 +78,7 @@ subcommunity weights}
 with rows as types, columns as subcommunities, and elements containing
 weights of types within a subcommunity}
 
-\item{\code{dat_ID}}{object of class \code{character} denoting the type of diversity
+\item{\code{dat_id}}{object of class \code{character} denoting the type of diversity
 being calculated. This can be "naive", "genetic", "taxonomic", and so on}
 
 \item{\code{raw_abundance}}{[Phylogenetic] two-dimensional \code{matrix} of mode

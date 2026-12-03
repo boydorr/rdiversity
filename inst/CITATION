@@ -25,6 +25,9 @@ bibentry(bibtype = "Article",
                  "arXiv:1404.6520 [q-bio.QM].")
 )
 
+year <- sub("-.*", "", meta$Date)
+version <- paste("R package version", meta$Version)
+
 bibentry(bibtype = "Manual",
          title        = "rdiversity",
          author       = c(person(given = "Sonia",
@@ -33,12 +36,12 @@ bibentry(bibtype = "Manual",
                                  family = "Reeve"),
                           person(given = "Tom",
                                  family = "White")),
-         year         = "2022",
-         note         = "R package version 2.2",
+         year         = year,
+         note         = version,
          url          = "https://github.com/boydorr/rdiversity",
 
          header       = "To cite the rdiversity package directly use:",
          textVersion  =
-           paste("Sonia Mitchell, Richard Reeve and Tom White (2022). rdiversity.",
-                 "R package version 2.2. https://github.com/boydorr/rdiversity")
+           paste0("Sonia Mitchell, Richard Reeve and Tom White (", year, "). ",
+                  "rdiversity. ", version, ". https://github.com/boydorr/rdiversity")
 )

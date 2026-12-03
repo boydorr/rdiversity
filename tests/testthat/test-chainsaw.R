@@ -1,6 +1,7 @@
 context("Testing chainsaw() function:")
 
 test_that("Setting depth to 2 returns a long root for ultrametric trees", {
+  skip_if_not_installed("ape")
   tree <- ape::read.tree(text = "(A:2,B:2);")
   partition <- setNames(c(0.6, 0.4), tree$tip.label)
   similarity <- phy2branch(
@@ -31,6 +32,7 @@ test_that("Setting depth to 2 returns a long root for ultrametric trees", {
 
 
 test_that("Setting depth to 0.5 cuts off root", {
+  skip_if_not_installed("ape")
   tree <- ape::read.tree(text = "(A:1,B:2);")
   partition <- setNames(c(0.6, 0.4), tree$tip.label)
   similarity <- phy2branch(
@@ -55,6 +57,7 @@ test_that("Setting depth to 0.5 cuts off root", {
 
 
 test_that("Setting depth to 0.5 cuts the phylogeny in half", {
+  skip_if_not_installed("ape")
   tree <- ape::read.tree(text = "(A:4,B:3);")
   partition <- setNames(c(0.6, 0.4), tree$tip.label)
   similarity <- phy2branch(
@@ -85,6 +88,7 @@ test_that("Setting depth to 0.5 cuts the phylogeny in half", {
 
 
 test_that("Setting depth to 1 returns the phylogeny intact", {
+  skip_if_not_installed("ape")
   tree <- ape::read.tree(text = "(A:1,B:2)R:2;")
   partition <- setNames(c(0.6, 0.4), tree$tip.label)
   similarity <- phy2branch(
@@ -98,6 +102,7 @@ test_that("Setting depth to 1 returns the phylogeny intact", {
 
 
 test_that("Setting depth to < 1 returns correct results", {
+  skip_if_not_installed("ape")
   tree <- ape::read.tree(text = "((sp1:2,sp2:3):1,((sp3:4,sp4:6):2,sp5:5):3);")
   partition <- cbind(A = c(2, 1, 0, 1, 1), B = c(1, 0, 1, 3, 0))
   row.names(partition) <- tree$tip.label
@@ -146,6 +151,7 @@ test_that("Setting depth to < 1 returns correct results", {
 
 
 test_that("Metacommunity G increases when trees are cut", {
+  skip_if_not_installed("ape")
   Ntips <- 30
   tree <- ape::rcoal(n = Ntips)
   tree$tip.label <- paste0("sp", 1:Ntips)
@@ -176,6 +182,7 @@ test_that("Metacommunity G increases when trees are cut", {
 
 
 test_that("Metacommunity G is smaller for trees with extended roots", {
+  skip_if_not_installed("ape")
   Ntips <- 30
   tree <- ape::rtree(Ntips)
   tree$tip.label <- paste0("sp", 1:Ntips)
@@ -206,6 +213,7 @@ test_that("Metacommunity G is smaller for trees with extended roots", {
 
 
 test_that("chainsaw works when species are missing from the partition", {
+  skip_if_not_installed("ape")
   tree <- ape::rtree(n = 5)
   tree$tip.label <- paste0("sp", seq_along(tree$tip.label))
   partition <- cbind(a = c(1, 1, 1, 0, 0), b = c(0, 1, 0, 1, 1))
@@ -225,8 +233,8 @@ test_that("chainsaw works when species are missing from the partition", {
 })
 
 
-
 test_that("chainsaw works when species are missing from the phylogeny", {
+  skip_if_not_installed("ape")
   tree <- ape::rtree(n = 5)
   tree$tip.label <- paste0("sp", seq_along(tree$tip.label))
   partition <- cbind(a = c(1, 1, 1, 0, 0), b = c(0, 1, 0, 1, 1))
