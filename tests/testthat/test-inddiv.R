@@ -91,7 +91,44 @@ test_that("a result has the kind of similarity first, as div_type", {
     expect_identical(names(subdiv(component, 1)), columns)
     expect_identical(names(metadiv(component, 1)), columns)
   }
-  expect_identical(unique(subdiv(meta, 1)$div_type), "naive")
+})
+
+test_that("div_type names the kind of similarity as Diversity.jl names it", {
+  kind <- function(meta) unique(metadiv(meta, 1)$div_type)
+  expect_identical(unique(subdiv(meta, 1)$div_type), "Unique")
+  expect_identical(unique(inddiv(meta, 1)$div_type), "Unique")
+  expect_identical(kind(metacommunity(pop, similarity(diag(2)))), "Arbitrary Z")
+  expect_identical(kind(metacommunity(pop, dist2sim(distance(1 - diag(2))))), "Arbitrary Z")
+
+  lookup <- data.frame(Species = c("sp1", "sp2"), Genus = c("g1", "g2"), stringsAsFactors = FALSE)
+  tax_distance <- c(Species = 0, Genus = 1, Other = 2)
+  for (precompute_dist in c(TRUE, FALSE)) {
+    taxonomy <- dist2sim(tax2dist(lookup, tax_distance, precompute_dist))
+    expect_identical(kind(metacommunity(pop, taxonomy)), "Taxonomy")
+  }
+
+  vcf <- data.frame(
+    CHROM = "1", POS = 1:3, ID = ".", REF = "A", ALT = "T",
+    QUAL = ".", FILTER = ".", INFO = ".", FORMAT = "GT",
+    sp1 = c("0|0", "0|1", "1|1"), sp2 = c("1|1", "0|1", "0|0"),
+    stringsAsFactors = FALSE
+  )
+  genetic <- metacommunity(unname(as.matrix(pop)), dist2sim(gen2dist(vcf)))
+  expect_identical(kind(genetic), "Genetic (VCF)")
+
+  expect_identical(div_type("naive"), "Unique")
+
+  # A kind that the caller named keeps its name
   named <- similarity(diag(2), dat_id = "my_similarity")
-  expect_identical(unique(metadiv(metacommunity(pop, named), 1)$div_type), "my_similarity")
+  expect_identical(kind(metacommunity(pop, named)), "my_similarity")
+})
+
+test_that("div_type names the two kinds of phylogenetic similarity", {
+  skip_if_not_installed("ape")
+  kind <- function(meta) unique(subdiv(meta, 1)$div_type)
+  tree <- ape::read.tree(text = "(sp1:2,sp2:2);")
+  expect_identical(kind(metacommunity(pop, dist2sim(phy2dist(tree)))), "Phylogenetic Distance")
+  partition <- as.matrix(pop)
+  branches <- metacommunity(partition, phy2branch(tree, partition))
+  expect_identical(kind(branches), "Phylogenetic Branch")
 })

@@ -73,7 +73,7 @@ setMethod(
     # Output
     param <- data@similarity_parameters
     cbind.data.frame(
-      div_type = data@dat_id,
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = qs,
       type_level = "types",
@@ -114,7 +114,7 @@ setMethod(
     # Output
     param <- data@similarity_parameters
     cbind.data.frame(
-      div_type = data@dat_id,
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = qs,
       type_level = "types",

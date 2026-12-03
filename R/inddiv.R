@@ -56,7 +56,7 @@ setMethod(
     output <- melt_matrix(data@results)
     param <- data@similarity_parameters
     cbind.data.frame(
-      div_type = data@dat_id,
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = rep(qs, each = nrow(output)),
       type_level = "type",
@@ -82,7 +82,7 @@ setMethod(
     output <- melt_matrix(data@results)
     param <- data@similarity_parameters
     cbind.data.frame(
-      div_type = data@dat_id,
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = rep(qs, each = nrow(output)),
       type_level = "type",

@@ -51,6 +51,7 @@ Collate:
     'similarity.R'
     'dist2sim.R'
     'distance.R'
+    'div_type.R'
     'metadiv.R'
     'subdiv.R'
     'metacommunity.R'

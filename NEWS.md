@@ -45,7 +45,9 @@
   "RawAlpha", "NormalisedAlpha", "RawBeta", "NormalisedBeta", "RawRho",
   "NormalisedRho" and "Gamma", where it had "raw alpha" and so on
 * The `dat_id` column of a result is now `div_type`, and is the first column, as in
-  Diversity.jl. The slot and the argument of that name are unchanged
+  Diversity.jl. Its values are Diversity.jl's too: "Unique", "Arbitrary Z",
+  "Taxonomy", "Phylogenetic Distance", "Phylogenetic Branch" and "Genetic (VCF)".
+  The slot and the argument called `dat_id`, and their values, are unchanged
 * The `type_name` and `partition_name` columns of a result are now always character.
   They were factors, or numbers where the names looked like numbers or were missing.
   The `q` column of `subdiv()` and `metadiv()` now holds the orders exactly as given
