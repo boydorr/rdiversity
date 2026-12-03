@@ -165,11 +165,6 @@ test_that("metacommunity() works for phydist diversity", {
   similarity <- dist2sim(distance, "linear")
   meta <- metacommunity(partition, similarity)
 
-  # Don't precompute pairwise distances
-  d <- phy2dist(tree, FALSE)
-  s <- dist2sim(d, "linear")
-  m <- metacommunity(partition, s)
-
   tmp <- matrix(rep(0.1, 10), ncol = 2)
   rownames(tmp) <- row.names(partition)
   expect_equal(meta@type_abundance, tmp)
@@ -191,7 +186,7 @@ test_that("metacommunity() works for phydist diversity", {
   expect_equal(meta@similarity_parameters$k, 1)
   expect_equal(meta@similarity_parameters$normalise, TRUE)
   expect_equal(meta@similarity_parameters$max_d, 3.556071, tolerance = 1e-05)
-  expect_equal(meta@ordinariness, m@ordinariness)
+  expect_equal(meta@ordinariness, meta@similarity %*% meta@type_abundance)
   expect_equal(meta@subcommunity_weights, c(0.5, 0.5))
   tmp <- matrix(rep(0.2, 10), ncol = 2)
   rownames(tmp) <- row.names(partition)
@@ -226,4 +221,14 @@ test_that("metacommunity() works for phybranch diversity", {
   expect_true(length(meta@raw_abundance) != 0)
   expect_true(length(meta@raw_structure) != 0)
   expect_true(length(meta@parameters) != 0)
+})
+
+
+test_that("metacommunity() has no method for a similarity with no partition", {
+  similarity <- similarity(diag(2))
+  expect_false(methods::existsMethod(
+    "metacommunity",
+    methods::signature(partition = "missing", similarity = "similarity")
+  ))
+  expect_error(metacommunity(similarity = similarity))
 })

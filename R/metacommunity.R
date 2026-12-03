@@ -130,24 +130,6 @@ setMethod(
 #'
 setMethod(
   f = "metacommunity",
-  signature(partition = "missing", similarity = "similarity"),
-  definition = function(partition, similarity) {
-    # If partition is missing, assume an even distribution
-    tips <- similarity$tip.label
-    partition <- matrix(rep(1 / length(tips), length(tips)))
-    row.names(partition) <- tips
-    colnames(partition) <- "sc1"
-
-    metacommunity(partition, similarity)
-  }
-)
-
-
-#' @rdname metacommunity-methods
-#' @aliases metacommunity,similarity-method
-#'
-setMethod(
-  f = "metacommunity",
   signature(partition = "numeric", similarity = "similarity"),
   definition = function(partition, similarity) {
     partition <- as.matrix(partition)

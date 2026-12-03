@@ -31,6 +31,12 @@
   `precompute_dist = FALSE` works without a matrix, and `precompute_dist = TRUE`
   builds a matrix of any size
 * `tax2dist()` now builds its distance matrix far faster
+* `phy2dist()` now reads `precompute_dist`, which it ignored. It cannot work
+  without a distance matrix, so FALSE is an error, as is a tree with more species
+  than a number given. When `precompute_dist` is not set, a tree of more than
+  10,000 species is an error because of its size
+* `metacommunity()` no longer has a method for a similarity with no partition. It
+  gave an error for every input
 
 # rdiversity 2.3.0
 

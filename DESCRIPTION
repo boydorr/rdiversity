@@ -36,6 +36,7 @@ Collate:
     'ancestral_nodes.R'
     'bits.R'
     'chainsaw.R'
+    'check_matrix_size.R'
     'check_partition.R'
     'check_phypartition.R'
     'check_similarity.R'

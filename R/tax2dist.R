@@ -60,7 +60,7 @@ tax2dist <- function(lookup,
     stop("The columns in the taxonomy have to include the columns mentioned in the distance vector")
   }
   # Only a matrix that was not asked for is refused for its size
-  if (missing(precompute_dist)) check_tax_size(nrow(lookup))
+  if (missing(precompute_dist)) check_matrix_size(nrow(lookup), "tax2dist", without = TRUE)
   lookup <- lookup[, tax_cols, drop = FALSE]
   groups <- tax_groups(lookup)
 
@@ -108,34 +108,4 @@ tax2dist <- function(lookup,
       )
     ))
   }
-}
-
-
-#' Check the size of a taxonomic distance matrix
-#'
-#' \code{check_tax_size()} is used to validate the number of species of a
-#' taxonomy whose distance matrix \code{tax2dist()} builds by default. A
-#' matrix takes 8 bytes for each pair of species, and several matrices are
-#' held while it is turned into a similarity.
-#'
-#' @param n_species object of class \code{numeric}; the number of species
-#'
-#' @return Returns \code{n_species}, as it was input.
-#'
-#' @noRd
-#'
-check_tax_size <- function(n_species) {
-  limit <- 10000
-  if (n_species > limit) {
-    stop(
-      "By default tax2dist() builds a distance matrix for at most ",
-      format(limit, big.mark = ",", scientific = FALSE), " species. A matrix for ",
-      format(n_species, big.mark = ",", scientific = FALSE), " species would take ",
-      format(signif(8 * n_species^2 / 1e9, 3), big.mark = ",", scientific = FALSE),
-      " GB. Set `precompute_dist = FALSE` to work without one, or ",
-      "`precompute_dist = TRUE` to build it."
-    )
-  }
-
-  n_species
 }

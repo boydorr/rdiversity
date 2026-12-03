@@ -205,9 +205,11 @@ test_that("tax2dist() builds no distance matrix by default for more than 10,000 
   expect_length(tax2dist(lookup, tax_distance, precompute_dist = FALSE)@distance, 0)
   expect_length(tax2dist(lookup, tax_distance, precompute_dist = 100)@distance, 0)
 
-  expect_equal(check_tax_size(10000), 10000)
-  expect_error(check_tax_size(10001), "at most 10,000 species")
-  expect_error(check_tax_size(4e+05), "400,000 species would take 1,280 GB")
+  expect_equal(check_matrix_size(10000, "tax2dist", TRUE), 10000)
+  expect_error(check_matrix_size(10001, "tax2dist", TRUE), "at most 10,000 species")
+  expect_error(check_matrix_size(4e+05, "tax2dist", TRUE), "400,000 species would take 1,280 GB")
+  expect_equal(check_matrix_size(10, "tax2dist", TRUE, limit = 10), 10)
+  expect_error(check_matrix_size(11, "tax2dist", TRUE, limit = 10), "at most 10 species")
 })
 
 test_that("tax2dist() builds a distance matrix of any size when asked for one", {

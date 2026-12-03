@@ -21,7 +21,8 @@ When TRUE (by default) a distance matrix is generated and stored in slot
 \code{distance}, when FALSE no distance matrix is generated, and when numeric
 a distance matrix is generated until the number of species exceeds the
 defined value. When it is not set, a taxonomy of more than 10,000 species
-is an error. TRUE generates a distance matrix of any size.}
+is an error because of its size. TRUE generates a distance matrix of any
+size.}
 }
 \value{
 \code{tax2dist()} returns an object of class \code{distance}

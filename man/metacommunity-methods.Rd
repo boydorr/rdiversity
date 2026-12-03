@@ -8,9 +8,8 @@
 \alias{metacommunity,numeric-method}
 \alias{metacommunity,matrix,missing-method}
 \alias{metacommunity,matrix-method}
-\alias{metacommunity,missing,similarity-method}
-\alias{metacommunity,similarity-method}
 \alias{metacommunity,numeric,similarity-method}
+\alias{metacommunity,similarity-method}
 \alias{metacommunity,data.frame,similarity-method}
 \alias{metacommunity,matrix,similarity-method}
 \title{Metacommunity}
@@ -22,8 +21,6 @@ metacommunity(partition, similarity)
 \S4method{metacommunity}{numeric,missing}(partition)
 
 \S4method{metacommunity}{matrix,missing}(partition)
-
-\S4method{metacommunity}{missing,similarity}(partition, similarity)
 
 \S4method{metacommunity}{numeric,similarity}(partition, similarity)
 

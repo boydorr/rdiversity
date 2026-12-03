@@ -201,7 +201,7 @@ partition <- partition / sum(partition)
 ```{r}
 d <- phy2dist(tree)
 ```
-By default the `phy2dist()` argument `precompute_dist` is TRUE, such that a pairwise distance matrix is calculated automatically and is stored in `d@distance`. If the taxonomy is too large, `precompute_dist` can be set to FALSE, which enables pairwise taxonomic similarity to be calculated on the fly, in step 4. 
+By default the `phy2dist()` argument `precompute_dist` is TRUE, such that a pairwise distance matrix is calculated automatically and is stored in `d@distance`. `phy2dist()` cannot work without this matrix. For more than 10,000 species it gives an error unless `precompute_dist` is set to TRUE. 
 
 3. Convert the distance object to similarity object (by means of a linear or exponential transform) using the `dist2sim()` function:
 ```{r}
