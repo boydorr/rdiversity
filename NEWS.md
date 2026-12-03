@@ -37,6 +37,10 @@
   10,000 species is an error because of its size
 * `metacommunity()` no longer has a method for a similarity with no partition. It
   gave an error for every input
+* `metacommunity()` now matches the types of the partition and of the similarity by
+  name where both have names. The same names in another order are matched, with a
+  warning, and names that differ are an error. The types were paired by position,
+  whatever their names
 * The citation of the package now gives its current version, and slips in the
   README and in three help pages are corrected
 * `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with

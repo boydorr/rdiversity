@@ -61,6 +61,7 @@ Collate:
     'genevec.R'
     'hs_parameters.R'
     'inddiv.R'
+    'match_types.R'
     'melt_matrix.R'
     'phy2branch.R'
     'phy2dist.R'

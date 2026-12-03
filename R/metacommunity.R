@@ -44,6 +44,17 @@
 #' @field parameters [Phylogenetic] \code{data.frame} containing parameters
 #' associated with each historic species in the phylogeny
 #'
+#' @details
+#' Where the partition and the similarity both name their types, the types
+#' are matched by name. A similarity with the same names in another order is
+#' put into the partition's order, with a warning. Names that differ are an
+#' error. Where either has no names, the types are paired by position.
+#'
+#' For branch-based phylogenetic diversity, from \code{phy2branch()}, the
+#' rows of the partition are the present-day species, named as the tips of
+#' the tree are. They are put into the order of the tips. A species that
+#' either lacks is dropped or added, with a warning.
+#'
 #' @return \code{metacommunity()} returns an object of class
 #' \code{metacommunity} (see \emph{Fields}).
 #' @name metacommunity
@@ -216,6 +227,12 @@ setMethod(
         sum(type_abundance)
       type_weights <- apply(type_abundance, 2, function(x) x / sum(x))
 
+      # The groups are kept in the partition's order, as a matrix would be
+      groups <- check_tax_groups(similarity@components)
+      matched <- match_types(row.names(groups), row.names(type_abundance))
+      if (!is.null(matched)) {
+        similarity@components$tax_groups <- groups[matched, , drop = FALSE]
+      }
       Zp.j <- tax_ordinariness(similarity, type_abundance)
 
       # Mark all of the species that have nothing similar as NaNs

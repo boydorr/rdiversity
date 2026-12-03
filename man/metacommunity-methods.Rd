@@ -43,6 +43,17 @@ diversity, see \emph{Details}}
 \description{
 Functions to generate a \code{metacommunity} object.
 }
+\details{
+Where the partition and the similarity both name their types, the types
+are matched by name. A similarity with the same names in another order is
+put into the partition's order, with a warning. Names that differ are an
+error. Where either has no names, the types are paired by position.
+
+For branch-based phylogenetic diversity, from \code{phy2branch()}, the
+rows of the partition are the present-day species, named as the tips of
+the tree are. They are put into the order of the tips. A species that
+either lacks is dropped or added, with a warning.
+}
 \section{Fields}{
 
 \describe{

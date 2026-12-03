@@ -259,6 +259,9 @@ test_that("the ordinariness of a large taxonomy is right without a distance matr
 test_that("metacommunity() refuses a partition of another size than the taxonomy", {
   sim <- dist2sim(tax2dist(taxonomy(10, 5, 2), tax_distance, precompute_dist = FALSE))
   expect_error(metacommunity(matrix(1:18, ncol = 2), sim), "must have equal types")
+  # Names do not let a partition that lacks a species through
+  named <- matrix(1:18, ncol = 2, dimnames = list(paste0("sp", 1:9), c("a", "b")))
+  expect_error(metacommunity(named, sim), "must have equal types")
 })
 
 test_that("metacommunity() refuses a similarity with neither a matrix nor its groups", {

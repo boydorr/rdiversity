@@ -2,7 +2,9 @@
 #'
 #' \code{check_similarity()} is used to validate similarity matrices. It stops
 #' if the matrix has a negative element or is not square. A matrix checked
-#' without a partition draws a warning if it has values above 1.
+#' without a partition draws a warning if it has values above 1. A matrix
+#' checked with a partition takes the partition's names if it has none, and is
+#' put into the partition's order if it has the same names in another.
 #'
 #' @param similarity two-dimensional \code{matrix} of mode \code{numeric};
 #' contains pair-wise similarity between types.
@@ -46,6 +48,8 @@ check_similarity <- function(similarity, partition) {
       row.names(similarity) <- row.names(partition)
       colnames(similarity) <- row.names(partition)
     }
+    matched <- match_types(row.names(similarity), row.names(partition))
+    if (!is.null(matched)) similarity <- similarity[matched, matched, drop = FALSE]
   }
 
   similarity
