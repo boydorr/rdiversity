@@ -1,20 +1,28 @@
 ## Submission
 
-This is an update of the CRAN package `rdiversity` from 2.2.0 to 2.3.0.
+This is an update of the CRAN package `rdiversity` from 2.3.0 to 2.4.0.
 
-This release removes `as.binary()` (and its associated S3 methods) from the
-package's exports; it was only ever an internal implementation detail. There are
-no reverse dependencies on CRAN, so no other packages are affected.
+This release corrects several results, and brings the package into agreement
+with its Julia counterpart, Diversity.jl. Two kinds of change may affect
+existing code:
+
+* Some calls that returned a wrong or meaningless result now give an error.
+  `tax2dist()`, `phy2dist()`, `dist2sim()` and `metacommunity()` check their
+  arguments more strictly.
+* The table of results has changed. The `measure`, `type_name` and
+  `partition_name` columns hold different values, and the `dat_id` column is
+  now `div_type`.
+
+`NEWS.md` lists each change. There are no reverse dependencies on CRAN, so no
+other packages are affected.
 
 ## Test environments
 
-* local macOS install (R 4.6.1)
+* local macOS install (R 4.6.2)
 * GitHub Actions:
   * ubuntu-latest (R devel, release, oldrel-1)
   * windows-latest (R release)
   * macos-latest (R release)
-* win-builder (devel and release)
-* R-hub v2 (linux, windows, macos)
 
 ## R CMD check results
 
