@@ -1,9 +1,8 @@
 #' Group the species of a taxonomy at each level
 #'
 #' \code{tax_groups()} is used to number the taxon that each species belongs
-#' to at each taxonomic level. A taxon is its name together with the names of
-#' the levels above it. So two species are in the same group at a level only
-#' if they have the same name at that level and at every level above it.
+#' to at each taxonomic level. The names are checked first, so that a name at
+#' a level belongs to one taxon.
 #'
 #' @param lookup \code{data.frame} or \code{matrix} with rows as species and
 #' columns as taxonomic levels, lowest level first; contains the name of each
@@ -17,22 +16,14 @@
 #' @noRd
 #'
 tax_groups <- function(lookup) {
-  lookup <- as.matrix(lookup)
-  if (anyNA(lookup)) {
-    stop("The taxonomy must not contain missing values.")
-  }
+  lookup <- check_taxonomy(lookup)
 
   groups <- matrix(NA_integer_,
     nrow = nrow(lookup), ncol = ncol(lookup),
     dimnames = list(lookup[, 1], colnames(lookup))
   )
-  # From the highest level down, so that each group carries the group above it
-  above <- rep(1L, nrow(lookup))
-  for (level in rev(seq_len(ncol(lookup)))) {
-    name <- match(lookup[, level], unique(lookup[, level]))
-    key <- paste(name, above)
-    above <- match(key, unique(key))
-    groups[, level] <- above
+  for (level in seq_len(ncol(lookup))) {
+    groups[, level] <- match(lookup[, level], unique(lookup[, level]))
   }
 
   groups

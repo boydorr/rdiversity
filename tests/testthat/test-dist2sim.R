@@ -148,12 +148,12 @@ test_that("dist2sim() normalises a taxonomy by the largest distance between two 
   expect_equivalent(no_matrix@components$tax_similarity, c(1, 0, 0))
 
   # One species has no distance to normalise by
-  one_species <- one_genus[c(1, 1), ]
+  one_species <- one_genus[1, ]
   precomputed <- dist2sim(tax2dist(one_species, tax_distance))
   no_matrix <- dist2sim(tax2dist(one_species, tax_distance, FALSE))
   expect_equal(precomputed@parameters$max_d, 0)
   expect_equal(no_matrix@parameters$max_d, 0)
-  expect_equivalent(precomputed@similarity, matrix(1, nrow = 2, ncol = 2))
+  expect_equivalent(precomputed@similarity, matrix(1))
   expect_equivalent(no_matrix@components$tax_similarity[1], 1)
 
   # A max_d of zero is refused only if two species are some distance apart

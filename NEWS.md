@@ -19,9 +19,9 @@
 * `metacommunity()` now gives the right diversity for a taxonomy from
   `tax2dist(precompute_dist = FALSE)`. It now works from the abundance of each
   taxon, and is very quick, even at scale
-* `tax2dist()` now takes a taxon to be its name together with the names of the
-  levels above it. Two species with the same epithet in two genera were taken to
-  be one species
+* `tax2dist()` now gives an error for a taxonomy that uses one name for two taxa:
+  a species named in two rows, or a name at a higher level under two names at the
+  level above. They were taken to be one taxon, with nothing said
 * `dist2sim()` now normalises a taxonomy with no distance matrix by the largest
   distance between two of its species by default, as it does one with a matrix
 * `tax2dist()` now takes a taxonomy of one level, and its error for a missing name
@@ -37,6 +37,10 @@
   10,000 species is an error because of its size
 * `metacommunity()` no longer has a method for a similarity with no partition. It
   gave an error for every input
+* `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with
+  distances that do not decrease, ending with the distance of species that share no
+  level. Anything else is an error. The distances were sorted, which cannot order
+  two levels at the same distance
 
 # rdiversity 2.3.0
 

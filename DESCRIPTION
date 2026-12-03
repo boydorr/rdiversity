@@ -40,6 +40,8 @@ Collate:
     'check_partition.R'
     'check_phypartition.R'
     'check_similarity.R'
+    'check_tax_distance.R'
+    'check_taxonomy.R'
     'class-distance.R'
     'class-metacommunity.R'
     'class-powermean.R'

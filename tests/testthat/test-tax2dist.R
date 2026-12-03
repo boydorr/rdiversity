@@ -63,29 +63,131 @@ test_that("tax2dist() gives two species the distance of the lowest rank they sha
   expect_equal(dist@distance, ans)
   expect_equal(dist@dat_id, "taxonomic")
 
-  # The ranks are found by name, and ordered by their distances
+  # Without a matrix, the taxon of each species at each rank is kept
+  groups <- tax2dist(lookup, tax_distance, precompute_dist = FALSE)@components$tax_groups
+  expect_equivalent(groups, cbind(1:5, c(1, 1, 2, 3, 3), c(1, 1, 1, 2, 2)))
+
+  # The ranks are found by name, whatever the order of the columns
   shuffled <- cbind(Note = "x", lookup[, c("Family", "Species", "Genus")])
-  expect_equal(tax2dist(shuffled, rev(tax_distance))@distance, ans)
+  expect_equal(tax2dist(shuffled, tax_distance)@distance, ans)
 })
 
-test_that("a taxon is its name together with the names of the ranks above it", {
-  # The two species called alba share nothing
-  ans <- matrix(c(0, 3, 1, 3, 3, 0, 3, 1, 1, 3, 0, 3, 3, 1, 3, 0), nrow = 4)
-  expect_equivalent(tax2dist(epithets, tax_distance)@distance, ans)
+test_that("tax2dist() takes ranks at the same distance in the order given", {
+  # sp1 and sp2 share a genus, sp3 shares their family, and sp4 shares nothing
+  lookup <- data.frame(
+    Species = paste0("sp", 1:4),
+    Genus = c("g1", "g1", "g2", "g3"),
+    Family = c("f1", "f1", "f1", "f2"),
+    stringsAsFactors = FALSE
+  )
+  named <- list(lookup$Species, lookup$Species)
+  tied <- list(
+    c(Species = 0, Genus = 2, Family = 2, Other = 3),
+    c(Species = 0, Genus = 0, Family = 2, Other = 3),
+    c(Species = 0, Genus = 1, Family = 3, Other = 3)
+  )
+  ans <- list(
+    matrix(c(0, 2, 2, 3, 2, 0, 2, 3, 2, 2, 0, 3, 3, 3, 3, 0), nrow = 4, dimnames = named),
+    matrix(c(0, 0, 2, 3, 0, 0, 2, 3, 2, 2, 0, 3, 3, 3, 3, 0), nrow = 4, dimnames = named),
+    matrix(c(0, 1, 3, 3, 1, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0), nrow = 4, dimnames = named)
+  )
+  partition <- abundances(lookup)
+  for (i in seq_along(tied)) {
+    expect_equal(tax2dist(lookup, tied[[i]])@distance, ans[[i]])
+    kept <- metacommunity(partition, dist2sim(tax2dist(lookup, tied[[i]])))
+    not_kept <- metacommunity(partition, dist2sim(tax2dist(lookup, tied[[i]], FALSE)))
+    expect_equal(not_kept@ordinariness, kept@ordinariness)
+  }
+})
 
-  # The two species of g1 are in two genera, and each shares a family with
-  # one of the others
-  ans <- matrix(c(0, 3, 2, 3, 3, 0, 3, 2, 2, 3, 0, 3, 3, 2, 3, 0), nrow = 4)
-  expect_equivalent(tax2dist(split_genus, tax_distance)@distance, ans)
+test_that("tax2dist() refuses distances not listed from the lowest rank up", {
+  lookup <- taxonomy(10, 5, 2)
+  falls <- "must not decrease"
+  expect_error(tax2dist(lookup, rev(tax_distance)), falls)
+  expect_error(tax2dist(lookup, c(Species = 0, Family = 2, Genus = 1, Other = 3)), falls)
+  expect_error(tax2dist(lookup, c(Species = 0, Genus = 1, Family = 3, Other = 2)), falls)
+  expect_error(tax2dist(lookup, c(Species = 0, Genus = 1, Family = 2, Other = 3), FALSE), NA)
+  expect_error(tax2dist(lookup, c(Species = 0, Family = 2, Genus = 1, Other = 3), FALSE), falls)
 
-  groups <- tax2dist(epithets, tax_distance, precompute_dist = FALSE)@components$tax_groups
-  expect_equivalent(groups, cbind(1:4, c(1, 2, 1, 2), c(1, 2, 1, 2)))
+  # Two ranks at one distance cannot be told apart unless they are in order
+  expect_error(tax2dist(lookup, c(Other = 3, Family = 2, Genus = 2, Species = 0)), falls)
+  expect_error(tax2dist(lookup, c(Family = 2, Genus = 2, Species = 0, Other = 3)), falls)
+})
+
+test_that("tax2dist() takes its last distance to be that of species that share no rank", {
+  lookup <- taxonomy(10, 5, 2)
+  no_other <- "must end with the distance of species that share no level"
+  expect_error(tax2dist(lookup, c(Species = 0, Genus = 1, Family = 2)), no_other)
+  expect_error(tax2dist(lookup, c(Species = 0, Other = 2, Genus = 2, Family = 2)), no_other)
+  expect_error(tax2dist(lookup, c(Other = 0, Family = 0, Genus = 0, Species = 0)), no_other)
+  expect_error(
+    tax2dist(lookup, c(Species = 0, Tribe = 1, Genus = 1, Other = 3)),
+    "not columns of `lookup`: Tribe. Only its last entry",
+    fixed = TRUE
+  )
+  expect_error(
+    tax2dist(lookup, c(Kind = 0, Species = 0, Tribe = 1, Other = 3)),
+    "not columns of `lookup`: Kind, Tribe. Only its last entry",
+    fixed = TRUE
+  )
+  unnamed <- "must be a named vector of distances"
+  expect_error(tax2dist(lookup, c(0, 1, 2, 3)), unnamed)
+  expect_error(tax2dist(lookup, c(Species = 0, Genus = NA, Family = 2, Other = 3)), unnamed)
+  expect_error(tax2dist(lookup, c(Other = 1)), "at least one level before")
+  expect_error(
+    tax2dist(lookup, c(Species = 0, Genus = 1, Genus = 2, Other = 3)),
+    "gives these levels more than once: Genus.",
+    fixed = TRUE
+  )
+
+  # Its name is free, and its distance can equal that of the highest rank
+  expect_equal(
+    tax2dist(lookup, c(Species = 0, Genus = 1, Family = 2, Unrelated = 3))@distance,
+    tax2dist(lookup, tax_distance)@distance
+  )
+  expect_equal(max(tax2dist(lookup, c(Species = 0, Genus = 1, Family = 2, Other = 2))@distance), 2)
+})
+
+test_that("tax2dist() refuses a taxonomy that uses one name for two taxa", {
+  twice <- taxonomy(10, 5, 2)[c(1, 2, 3, 3, 4, 2), ]
+  two_orders <- cbind(taxonomy(10, 5, 2), Order = rep(c("o1", "o2"), each = 5))
+  with_order <- c(tax_distance[1:3], Order = 3, Other = 4)
+  for (precompute_dist in c(TRUE, FALSE)) {
+    # A species is named in one row, whatever is above it
+    expect_error(
+      tax2dist(epithets, tax_distance, precompute_dist),
+      "more than one row at the lowest level of the taxonomy, Species: alba. Each row",
+      fixed = TRUE
+    )
+    expect_error(tax2dist(twice, tax_distance, precompute_dist), "Species: sp3, sp2. Each row")
+
+    # A name of a higher rank is under the same names wherever it is
+    expect_error(
+      tax2dist(split_genus, tax_distance, precompute_dist),
+      "at the level Genus are under more than one name at the level Family: g1. A name",
+      fixed = TRUE
+    )
+    expect_error(
+      tax2dist(two_orders, with_order, precompute_dist),
+      "at the level Family are under more than one name at the level Order: f1, f2. A name",
+      fixed = TRUE
+    )
+  }
+
+  # A long list of names is cut short
+  many <- taxonomy(20, 10, 2)
+  many$Family <- paste0("f", 1:20)
+  expect_error(
+    tax2dist(many, tax_distance),
+    "Family: g1, g2, g3, g4, g5, and 5 more. A name",
+    fixed = TRUE
+  )
 })
 
 test_that("a taxonomy gives the same ordinariness with and without a distance matrix", {
   lookups <- list(
     taxonomy(10, 5, 2), taxonomy(10, 5, 1), taxonomy(12, 9, 3), taxonomy(6, 1, 1),
-    taxonomy(7, 7, 7), taxonomy(3, 1, 1)[c(1, 1, 1), ], epithets, split_genus
+    taxonomy(7, 7, 7), taxonomy(3, 1, 1), taxonomy(9, 3, 3), taxonomy(8, 4, 2)[8:1, ]
   )
   for (lookup in lookups) {
     partition <- abundances(lookup)

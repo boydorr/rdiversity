@@ -8,13 +8,15 @@ tax2dist(lookup, tax_distance, precompute_dist = TRUE)
 }
 \arguments{
 \item{lookup}{\code{data.frame} with colnames corresponding to nested
-taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass')}
+taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass'), and a
+row for each species}
 
-\item{tax_distance}{\code{vector} with the distances attributed to
-taxonomic levels defined in \code{lookup}. The highest distance is the
-distance attributed to species that are not the same at any recorded
-taxonomic level. e.g. c(Species = 0, Genus = 1, Family = 2, Subclass = 3,
-Other = 4) from Shimatani.}
+\item{tax_distance}{named \code{vector} with the distance attributed to
+each taxonomic level of \code{lookup}, listed from the lowest level up, and
+then the distance attributed to species that are not the same at any
+recorded taxonomic level, under a name that is not a column of
+\code{lookup}. The distances must not decrease. e.g. c(Species = 0,
+Genus = 1, Family = 2, Subclass = 3, Other = 4) from Shimatani.}
 
 \item{precompute_dist}{object of class \code{logical} or \code{numeric}.
 When TRUE (by default) a distance matrix is generated and stored in slot
@@ -33,10 +35,10 @@ Calculates taxonomic distances between species.
 }
 \details{
 Two species are at the distance of the lowest taxonomic level they share.
-A taxon is its name together with the names of the levels above it, so two
-species share a level only if they have the same name at that level and at
-every level above it. The same name can therefore be used in two higher
-taxa, as a species epithet is in two genera.
+Each row of \code{lookup} is a species, with a name of its own at the
+lowest level. A name at a higher level belongs to one taxon, so it must be
+under the same name at the level above wherever it appears: a genus cannot
+be in two families. \code{tax2dist()} gives an error otherwise.
 
 Without a distance matrix, \code{metacommunity()} calculates the same
 diversity from the abundance of each taxon. That suits a taxonomy too large
