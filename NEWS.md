@@ -56,6 +56,8 @@
   nothing like it is there, and its own value for gamma. They were `NaN`, and 0 for
   gamma. Subcommunity and metacommunity values are unchanged
 * The `ordinariness` of a metacommunity now holds 0 where it held `NaN`
+* `gen2dist()` now names its distances by the samples whatever `biallelic` is. They
+  were numbered when `biallelic` was FALSE
 * The citation of the package now gives its current version, and slips in the
   README and in three help pages are corrected
 * `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with

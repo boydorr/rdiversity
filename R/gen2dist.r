@@ -56,6 +56,7 @@ gen2dist <- function(vcf, biallelic = FALSE) {
     genlist <- lapply(seq_len(ncol(gendat)), function(i) gendat[, i])
     # calculate distance matrix
     dist <- as.matrix(stringdist::stringdistmatrix(as.character(genlist), method = "hamming"))
+    dimnames(dist) <- list(colnames(gendat), colnames(gendat))
   }
   # return distance object
   new("distance",
