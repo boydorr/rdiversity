@@ -33,7 +33,7 @@
 #' @field type_weights two-dimensional \code{matrix} of mode \code{numeric},
 #' with rows as types, columns as subcommunities, and elements containing
 #' weights of types within a subcommunity
-#' @field dat_ID object of class \code{character} denoting the type of diversity
+#' @field dat_id object of class \code{character} denoting the type of diversity
 #' being calculated. This can be "naive", "genetic", "taxonomic", and so on
 #' @field raw_abundance [Phylogenetic] two-dimensional \code{matrix} of mode
 #' \code{numeric} with rows as types, columns as subcommunities, and elements
@@ -43,6 +43,17 @@
 #' species, and elements containing historical species lengths within lineages
 #' @field parameters [Phylogenetic] \code{data.frame} containing parameters
 #' associated with each historic species in the phylogeny
+#'
+#' @details
+#' Where the partition and the similarity both name their types, the types
+#' are matched by name. A similarity with the same names in another order is
+#' put into the partition's order, with a warning. Names that differ are an
+#' error. Where either has no names, the types are paired by position.
+#'
+#' For branch-based phylogenetic diversity, from \code{phy2branch()}, the
+#' rows of the partition are the present-day species, named as the tips of
+#' the tree are. They are put into the order of the tips. A species that
+#' either lacks is dropped or added, with a warning.
 #'
 #' @return \code{metacommunity()} returns an object of class
 #' \code{metacommunity} (see \emph{Fields}).
@@ -130,24 +141,6 @@ setMethod(
 #'
 setMethod(
   f = "metacommunity",
-  signature(partition = "missing", similarity = "similarity"),
-  definition = function(partition, similarity) {
-    # If partition is missing, assume an even distribution
-    tips <- similarity$tip.label
-    partition <- matrix(rep(1 / length(tips), length(tips)))
-    row.names(partition) <- tips
-    colnames(partition) <- "sc1"
-
-    metacommunity(partition, similarity)
-  }
-)
-
-
-#' @rdname metacommunity-methods
-#' @aliases metacommunity,similarity-method
-#'
-setMethod(
-  f = "metacommunity",
   signature(partition = "numeric", similarity = "similarity"),
   definition = function(partition, similarity) {
     partition <- as.matrix(partition)
@@ -192,10 +185,6 @@ setMethod(
       type_weights <- apply(type_abundance, 2, function(x) x / sum(x))
       Zp.j <- Z %*% type_abundance
 
-      # Mark all of the species that have nothing similar as NaNs
-      # because diversity of an empty group is undefined
-      Zp.j[Zp.j == 0] <- NaN
-
       if (!is.matrix(type_weights)) {
         type_weights <- t(as.matrix(type_weights))
         row.names(type_weights) <- row.names(type_abundance)
@@ -216,6 +205,8 @@ setMethod(
       # generate a metacommunity object in the normal way
     } else if (similarity@dat_id == "phybranch") {
       components <- similarity@components
+      # Normalised here, so that a partition that needs it is reported once
+      partition <- check_partition(partition)
       ps <- phy_struct(components$tree, partition)
       return(chainsaw(
         partition = partition,
@@ -223,30 +214,22 @@ setMethod(
         depth = components$tree_depth
       ))
 
-      # .. otherwise calculate ordinariness line by line and generate
-      # a metacommunity object in the normal way
+      # .. otherwise calculate the ordinariness of a taxonomy from the groups
+      # of its species and generate a metacommunity object in the normal way
     } else {
-      components <- similarity@components
-
       # Calculate parameters
       type_abundance <- check_partition(partition)
       subcommunity_weights <- colSums(type_abundance) /
         sum(type_abundance)
       type_weights <- apply(type_abundance, 2, function(x) x / sum(x))
 
-      Zp.j <- lapply(seq_len(nrow(type_abundance)), function(x) {
-        tmp <- get(components$ordinariness)(similarity, x)
-        tmp <- matrix(tmp, nrow = 1)
-        tmp %*% type_abundance
-      })
-
-      Zp.j <- do.call(rbind.data.frame, Zp.j)
-      row.names(Zp.j) <- row.names(partition)
-
-      # Mark all of the species that have nothing similar as NaNs
-      # because diversity of an empty group is undefined
-      Zp.j[Zp.j == 0] <- NaN
-      Zp.j <- as.matrix(Zp.j)
+      # The groups are kept in the partition's order, as a matrix would be
+      groups <- check_tax_groups(similarity@components)
+      matched <- match_types(row.names(groups), row.names(type_abundance))
+      if (!is.null(matched)) {
+        similarity@components$tax_groups <- groups[matched, , drop = FALSE]
+      }
+      Zp.j <- tax_ordinariness(similarity, type_abundance)
 
       if (!is.matrix(type_weights)) {
         type_weights <- t(as.matrix(type_weights))

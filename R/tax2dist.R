@@ -2,18 +2,34 @@
 #'
 #' Calculates taxonomic distances between species.
 #'
+#' Two species are at the distance of the lowest taxonomic level they share.
+#' Each row of \code{lookup} is a species, with a name of its own at the
+#' lowest level. A name at a higher level belongs to one taxon, so it must be
+#' under the same name at the level above wherever it appears: a genus cannot
+#' be in two families. \code{tax2dist()} gives an error otherwise.
+#'
+#' Without a distance matrix, \code{metacommunity()} calculates the same
+#' diversity from the abundance of each taxon. That suits a taxonomy too large
+#' for a matrix. A matrix for 10,000 species takes 0.8 GB, so for more species
+#' than that \code{tax2dist()} gives an error unless \code{precompute_dist} is
+#' set.
+#'
 #' @param lookup \code{data.frame} with colnames corresponding to nested
-#' taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass')
-#' @param tax_distance \code{vector} with the distances attributed to
-#' taxonomic levels defined in \code{lookup}. The highest distance is the
-#' distance attributed to species that are not the same at any recorded
-#' taxonomic level. e.g. c(Species = 0, Genus = 1, Family = 2, Subclass = 3,
-#' Other = 4) from Shimatani.
+#' taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass'), and a
+#' row for each species
+#' @param tax_distance named \code{vector} with the distance attributed to
+#' each taxonomic level of \code{lookup}, listed from the lowest level up, and
+#' then the distance attributed to species that are not the same at any
+#' recorded taxonomic level, under a name that is not a column of
+#' \code{lookup}. The distances must not decrease. e.g. c(Species = 0,
+#' Genus = 1, Family = 2, Subclass = 3, Other = 4) from Shimatani.
 #' @param precompute_dist object of class \code{logical} or \code{numeric}.
 #' When TRUE (by default) a distance matrix is generated and stored in slot
 #' \code{distance}, when FALSE no distance matrix is generated, and when numeric
 #' a distance matrix is generated until the number of species exceeds the
-#' defined value.
+#' defined value. When it is not set, a taxonomy of more than 10,000 species
+#' is an error because of its size. TRUE generates a distance matrix of any
+#' size.
 #'
 #' @return \code{tax2dist()} returns an object of class \code{distance}
 #' containing a \code{matrix} of pairwise taxonomic distances
@@ -40,13 +56,12 @@
 tax2dist <- function(lookup,
                      tax_distance,
                      precompute_dist = TRUE) {
-  tax_distance <- sort(tax_distance)
+  tax_distance <- check_tax_distance(tax_distance, lookup)
   tax_cols <- names(tax_distance)[-length(tax_distance)]
-  if (length(intersect(tax_cols, colnames(lookup))) != length(tax_cols)) {
-    stop("The columns in the taxonomy have to include the columns mentioned in the distance vector")
-  }
-  lookup <- lookup[, tax_cols]
-
+  # Only a matrix that was not asked for is refused for its size
+  if (missing(precompute_dist)) check_matrix_size(nrow(lookup), "tax2dist", without = TRUE)
+  lookup <- lookup[, tax_cols, drop = FALSE]
+  groups <- tax_groups(lookup)
 
   if (is.numeric(precompute_dist)) {
     n <- apply(lookup, 2, function(x) length(unique(x)))
@@ -57,22 +72,18 @@ tax2dist <- function(lookup,
   # Calculate distance matrix
 
   if (precompute_dist) {
-    entries <- row.names(lookup)
-    n <- length(entries)
-    dist <- matrix(NA, nrow = n, ncol = n)
-    colnames(dist) <- unlist(lookup[, 1])
-    row.names(dist) <- unlist(lookup[, 1])
-    other <- tax_distance[length(tax_distance)]
+    n <- nrow(groups)
+    species <- unlist(lookup[, 1])
+    dist <- matrix(tax_distance[length(tax_distance)],
+      nrow = n, ncol = n, dimnames = list(species, species)
+    )
 
-    for (i in seq_along(entries)) {
-      for (j in seq_along(entries)) {
-        row <- as.character(lookup[i, ])
-        column <- as.character(lookup[j, ])
-        if (any(row == column)) {
-          dist[i, j] <- tax_distance[min(which(row == column))]
-        } else {
-          dist[i, j] <- other
-        }
+    # From the highest level down, which leaves each pair of species with the
+    # distance of the lowest level they share. The matrix is filled a group at
+    # a time, which needs no working copy of it.
+    for (level in rev(seq_along(tax_cols))) {
+      for (members in split(seq_len(n), groups[, level])) {
+        dist[members, members] <- tax_distance[level]
       }
     }
 
@@ -87,21 +98,12 @@ tax2dist <- function(lookup,
 
     # Don't calculate distance matrix
   } else {
-    lookup <- as.matrix(lookup)
-    tax_fac <- taxfac(lookup)
-    bits <- apply(tax_fac, 2, function(x) pmax(ceiling(log(max(x) + 1, 2)), 1))
-    tax_id <- taxid(tax_fac)
-    tax_mask <- taxmask(lookup)
-
     return(new("distance",
       dat_id = "taxonomic",
       components = list(
         precompute = FALSE,
-        ordinariness = "taxvec",
         tax_distance = tax_distance,
-        tax_id = tax_id,
-        tax_mask = tax_mask,
-        tax_bits = bits
+        tax_groups = groups
       )
     ))
   }

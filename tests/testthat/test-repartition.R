@@ -16,7 +16,11 @@ test_that("repartition() with an explicit new_partition preserves shape", {
 })
 
 test_that("repartition() errors when dimensions change", {
-  expect_error(repartition(meta, pop[, 1, drop = FALSE]))
+  # One column of a partition does not sum to 1, which is reported first
+  expect_warning(
+    expect_error(repartition(meta, pop[, 1, drop = FALSE])),
+    "normalised to sum to 1"
+  )
 })
 
 test_that("repartition() shuffles all species when new_partition is missing", {
@@ -24,6 +28,23 @@ test_that("repartition() shuffles all species when new_partition is missing", {
   new_meta <- repartition(meta)
   expect_s4_class(new_meta, "metacommunity")
   expect_equal(dim(new_meta@type_abundance), dim(meta@type_abundance))
+})
+
+test_that("repartition() works for a taxonomy with no distance matrix", {
+  lookup <- data.frame(
+    Species = paste0("sp", 1:4),
+    Genus = c("g1", "g1", "g2", "g3"),
+    stringsAsFactors = FALSE
+  )
+  sim <- dist2sim(tax2dist(lookup, c(Species = 0, Genus = 1, Other = 2), FALSE))
+  partition <- matrix(1:8 / 36, ncol = 2, dimnames = list(lookup$Species, c("A", "B")))
+  tmeta <- metacommunity(partition, sim)
+
+  # The abundances move among the species, and the taxonomy stays
+  new_meta <- repartition(tmeta, partition[4:1, ])
+  expect_equivalent(new_meta@type_abundance, partition[4:1, ])
+  expect_equal(new_meta@similarity_components, tmeta@similarity_components)
+  expect_equal(new_meta@ordinariness, metacommunity(new_meta@type_abundance, sim)@ordinariness)
 })
 
 test_that("repartition() works for a phylogenetic metacommunity", {

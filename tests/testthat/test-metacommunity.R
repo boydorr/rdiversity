@@ -3,7 +3,7 @@ context("Testing metacommunity()")
 test_that("metacommunity() works for a single community", {
   pop <- c(1:5)
   names(pop) <- paste0("sp", 1:5)
-  expect_message(meta <- metacommunity(pop))
+  expect_silent(meta <- metacommunity(pop))
 
   ans <- matrix(c(1 / 15, 2 / 15, 1 / 5, 4 / 15, 1 / 3))
   rownames(ans) <- names(pop)
@@ -29,7 +29,7 @@ test_that("metacommunity() works in the naive-type case", {
   pop <- matrix(1:10, ncol = 2)
   row.names(pop) <- paste0("sp", 1:5)
   colnames(pop) <- c("A", "B")
-  expect_message(meta <- metacommunity(pop))
+  expect_silent(meta <- metacommunity(pop))
 
   ans <- matrix(c(1 / 55, 2 / 55, 3 / 55, 4 / 55, 1 / 11, 6 / 55, 7 / 55, 8 / 55, 9 / 55, 2 / 11),
     ncol = 2
@@ -80,32 +80,28 @@ test_that("metacommunity() works for taxonomic diversity", {
   # Precompute pairwise distances
   pc_dist <- tax2dist(lookup, tax_distance, TRUE)
   pc_sim <- dist2sim(pc_dist, "linear")
-  expect_message(pc_meta <- metacommunity(partition, pc_sim))
+  expect_silent(pc_meta <- metacommunity(partition, pc_sim))
 
   # Don't precompute pairwise distances
   dc_dist <- tax2dist(lookup, tax_distance, FALSE)
   dc_sim <- dist2sim(dc_dist, "linear")
-  expect_message(dc_meta <- metacommunity(partition, dc_sim))
+  expect_silent(dc_meta <- metacommunity(partition, dc_sim))
 
   # Test slots in dc_meta
   expect_true(length(dc_meta@similarity) == 0)
   expect_true(is.matrix(dc_meta@similarity))
   expect_equal(dc_meta@similarity_components$precompute, FALSE)
-  expect_equal(dc_meta@similarity_components$ordinariness, "taxvec")
   expect_equal(dc_meta@similarity_components$tax_distance, tax_distance)
   expect_equivalent(
     dc_meta@similarity_components$tax_similarity,
     c(1, 0.75, 0.5, 0.25, 0)
   )
-  expect_equivalent(dc_meta@similarity_components$tax_id, c(198, 17, 104, 168))
-  expect_equivalent(
-    lapply(
-      dc_meta@similarity_components$tax_mask,
-      rdiversity:::bits_to_int
-    ),
-    list(Species = 255, Genus = 63, Family = 15, Subclass = 3)
+  expect_equal(
+    dc_meta@similarity_components$tax_groups,
+    matrix(c(1:4, rep(c(1L, 2L, 3L, 3L), 3)),
+      ncol = 4, dimnames = list(Species, c("Species", "Genus", "Family", "Subclass"))
+    )
   )
-  expect_equivalent(dc_meta@similarity_components$tax_bits, c(2, 2, 2, 2))
   expect_equal(dc_meta@similarity_parameters, list(
     transform = "linear",
     k = 1,
@@ -157,6 +153,7 @@ test_that("metacommunity() works for taxonomic diversity", {
 
 
 test_that("metacommunity() works for phydist diversity", {
+  skip_if_not_installed("ape")
   set.seed(123)
   tree <- ape::rtree(5)
   tree$tip.label <- paste0("sp", 1:5)
@@ -168,11 +165,6 @@ test_that("metacommunity() works for phydist diversity", {
   distance <- phy2dist(tree, precompute_dist = TRUE)
   similarity <- dist2sim(distance, "linear")
   meta <- metacommunity(partition, similarity)
-
-  # Don't precompute pairwise distances
-  d <- phy2dist(tree, FALSE)
-  s <- dist2sim(d, "linear")
-  m <- metacommunity(partition, s)
 
   tmp <- matrix(rep(0.1, 10), ncol = 2)
   rownames(tmp) <- row.names(partition)
@@ -195,7 +187,7 @@ test_that("metacommunity() works for phydist diversity", {
   expect_equal(meta@similarity_parameters$k, 1)
   expect_equal(meta@similarity_parameters$normalise, TRUE)
   expect_equal(meta@similarity_parameters$max_d, 3.556071, tolerance = 1e-05)
-  expect_equal(meta@ordinariness, m@ordinariness)
+  expect_equal(meta@ordinariness, meta@similarity %*% meta@type_abundance)
   expect_equal(meta@subcommunity_weights, c(0.5, 0.5))
   tmp <- matrix(rep(0.2, 10), ncol = 2)
   rownames(tmp) <- row.names(partition)
@@ -208,6 +200,7 @@ test_that("metacommunity() works for phydist diversity", {
 
 
 test_that("metacommunity() works for phybranch diversity", {
+  skip_if_not_installed("ape")
   set.seed(123)
   tree <- ape::rtree(3)
   tree$tip.label <- paste0("sp", 1:3)
@@ -230,4 +223,76 @@ test_that("metacommunity() works for phybranch diversity", {
   expect_true(length(meta@raw_abundance) != 0)
   expect_true(length(meta@raw_structure) != 0)
   expect_true(length(meta@parameters) != 0)
+})
+
+
+test_that("metacommunity() has no method for a similarity with no partition", {
+  similarity <- similarity(diag(2))
+  expect_false(methods::existsMethod(
+    "metacommunity",
+    methods::signature(partition = "missing", similarity = "similarity")
+  ))
+  expect_error(metacommunity(similarity = similarity))
+})
+
+
+test_that("metacommunity() pairs the types of the partition and the similarity by name", {
+  # Cows and sheep are alike, goats are unlike both, and cows are the commonest
+  sp <- c("cow", "sheep", "goat")
+  partition <- matrix(c(9, 2, 1, 5, 2, 1) / 20, nrow = 3, dimnames = list(sp, c("a", "b")))
+  Z <- matrix(c(1, 0.9, 0, 0.9, 1, 0, 0, 0, 1), nrow = 3, dimnames = list(sp, sp))
+  moved <- c(3, 1, 2)
+  matched <- "not in the order of the partition"
+  in_order <- metacommunity(partition, similarity(Z))
+
+  # The same names in another order are put into the partition's order
+  expect_warning(meta <- metacommunity(partition, similarity(Z[moved, moved])), matched)
+  expect_equal(meta@ordinariness, in_order@ordinariness)
+  expect_equal(meta@similarity, Z)
+
+  # Other names are refused, and so are names that cannot be told apart
+  other <- Z
+  dimnames(other) <- list(c("cow", "ewe", "nanny"), c("cow", "ewe", "nanny"))
+  expect_error(
+    metacommunity(partition, similarity(other)),
+    "not types of the similarity: sheep, goat. Give",
+    fixed = TRUE
+  )
+  twice <- Z
+  dimnames(twice) <- list(c("cow", "goat", "cow"), c("cow", "goat", "cow"))
+  again <- partition
+  row.names(again) <- c("cow", "cow", "goat")
+  expect_error(metacommunity(again, similarity(twice)), "more than once")
+
+  # With no names on either, the types are paired by position
+  expect_silent(bare <- metacommunity(partition, similarity(unname(Z[moved, moved]))))
+  expect_equivalent(bare@ordinariness, Z[moved, moved] %*% partition)
+  expect_false(isTRUE(all.equal(bare@ordinariness, in_order@ordinariness)))
+  expect_silent(metacommunity(unname(partition), similarity(Z)))
+  expect_silent(metacommunity(partition, similarity(Z)))
+
+  # A taxonomy listed in another order, with a matrix and with none
+  lookup <- data.frame(Species = sp, Genus = c("Bos", "Bos", "Capra"), stringsAsFactors = FALSE)
+  tax_distance <- c(Species = 0, Genus = 1, Other = 2)
+  for (precompute_dist in c(TRUE, FALSE)) {
+    in_order <- metacommunity(partition, dist2sim(tax2dist(lookup, tax_distance, precompute_dist)))
+    listed <- dist2sim(tax2dist(lookup[moved, ], tax_distance, precompute_dist))
+    expect_warning(meta <- metacommunity(partition, listed), matched)
+    expect_equal(meta@ordinariness, in_order@ordinariness)
+    # The metacommunity keeps its similarity in the partition's order
+    expect_warning(repartition(meta, partition[moved, ]), NA)
+  }
+})
+
+test_that("metacommunity() pairs a partition with the distances of a phylogeny by name", {
+  skip_if_not_installed("ape")
+  sp <- c("cow", "sheep", "goat")
+  partition <- matrix(c(9, 2, 1, 5, 2, 1) / 20, nrow = 3, dimnames = list(sp, c("a", "b")))
+  tree <- ape::read.tree(text = "((cow:1,sheep:1):3,goat:4);")
+  sim <- dist2sim(phy2dist(tree))
+  in_order <- metacommunity(partition, sim)
+  moved <- c(3, 1, 2)
+  matched <- "not in the order of the partition"
+  expect_warning(meta <- metacommunity(partition[moved, ], sim), matched)
+  expect_equal(meta@ordinariness, in_order@ordinariness[moved, ])
 })

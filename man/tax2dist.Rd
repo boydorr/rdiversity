@@ -8,19 +8,23 @@ tax2dist(lookup, tax_distance, precompute_dist = TRUE)
 }
 \arguments{
 \item{lookup}{\code{data.frame} with colnames corresponding to nested
-taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass')}
+taxonomic levels, e.g. c('Species', 'Genus', 'Family', 'Subclass'), and a
+row for each species}
 
-\item{tax_distance}{\code{vector} with the distances attributed to
-taxonomic levels defined in \code{lookup}. The highest distance is the
-distance attributed to species that are not the same at any recorded
-taxonomic level. e.g. c(Species = 0, Genus = 1, Family = 2, Subclass = 3,
-Other = 4) from Shimatani.}
+\item{tax_distance}{named \code{vector} with the distance attributed to
+each taxonomic level of \code{lookup}, listed from the lowest level up, and
+then the distance attributed to species that are not the same at any
+recorded taxonomic level, under a name that is not a column of
+\code{lookup}. The distances must not decrease. e.g. c(Species = 0,
+Genus = 1, Family = 2, Subclass = 3, Other = 4) from Shimatani.}
 
 \item{precompute_dist}{object of class \code{logical} or \code{numeric}.
 When TRUE (by default) a distance matrix is generated and stored in slot
 \code{distance}, when FALSE no distance matrix is generated, and when numeric
 a distance matrix is generated until the number of species exceeds the
-defined value.}
+defined value. When it is not set, a taxonomy of more than 10,000 species
+is an error because of its size. TRUE generates a distance matrix of any
+size.}
 }
 \value{
 \code{tax2dist()} returns an object of class \code{distance}
@@ -28,6 +32,19 @@ containing a \code{matrix} of pairwise taxonomic distances
 }
 \description{
 Calculates taxonomic distances between species.
+}
+\details{
+Two species are at the distance of the lowest taxonomic level they share.
+Each row of \code{lookup} is a species, with a name of its own at the
+lowest level. A name at a higher level belongs to one taxon, so it must be
+under the same name at the level above wherever it appears: a genus cannot
+be in two families. \code{tax2dist()} gives an error otherwise.
+
+Without a distance matrix, \code{metacommunity()} calculates the same
+diversity from the abundance of each taxon. That suits a taxonomy too large
+for a matrix. A matrix for 10,000 species takes 0.8 GB, so for more species
+than that \code{tax2dist()} gives an error unless \code{precompute_dist} is
+set.
 }
 \examples{
 # Create Lookup table

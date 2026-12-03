@@ -56,6 +56,7 @@ setMethod(
     output <- melt_matrix(data@results)
     param <- data@similarity_parameters
     cbind.data.frame(
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = rep(qs, each = nrow(output)),
       type_level = "type",
@@ -63,7 +64,6 @@ setMethod(
       partition_level = "subcommunity",
       partition_name = output$Var2,
       diversity = output$value,
-      dat_id = data@dat_id,
       transformation = param$transform,
       normalised = param$normalise,
       k = param$k,
@@ -82,6 +82,7 @@ setMethod(
     output <- melt_matrix(data@results)
     param <- data@similarity_parameters
     cbind.data.frame(
+      div_type = div_type(data@dat_id),
       measure = data@measure,
       q = rep(qs, each = nrow(output)),
       type_level = "type",
@@ -89,7 +90,6 @@ setMethod(
       partition_level = "subcommunity",
       partition_name = output$Var2,
       diversity = output$value,
-      dat_id = data@dat_id,
       transformation = param$transform,
       normalised = param$normalise,
       k = param$k,

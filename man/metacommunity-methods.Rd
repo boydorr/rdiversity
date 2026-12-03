@@ -8,9 +8,8 @@
 \alias{metacommunity,numeric-method}
 \alias{metacommunity,matrix,missing-method}
 \alias{metacommunity,matrix-method}
-\alias{metacommunity,missing,similarity-method}
-\alias{metacommunity,similarity-method}
 \alias{metacommunity,numeric,similarity-method}
+\alias{metacommunity,similarity-method}
 \alias{metacommunity,data.frame,similarity-method}
 \alias{metacommunity,matrix,similarity-method}
 \title{Metacommunity}
@@ -22,8 +21,6 @@ metacommunity(partition, similarity)
 \S4method{metacommunity}{numeric,missing}(partition)
 
 \S4method{metacommunity}{matrix,missing}(partition)
-
-\S4method{metacommunity}{missing,similarity}(partition, similarity)
 
 \S4method{metacommunity}{numeric,similarity}(partition, similarity)
 
@@ -45,6 +42,17 @@ diversity, see \emph{Details}}
 }
 \description{
 Functions to generate a \code{metacommunity} object.
+}
+\details{
+Where the partition and the similarity both name their types, the types
+are matched by name. A similarity with the same names in another order is
+put into the partition's order, with a warning. Names that differ are an
+error. Where either has no names, the types are paired by position.
+
+For branch-based phylogenetic diversity, from \code{phy2branch()}, the
+rows of the partition are the present-day species, named as the tips of
+the tree are. They are put into the order of the tips. A species that
+either lacks is dropped or added, with a warning.
 }
 \section{Fields}{
 
@@ -81,7 +89,7 @@ subcommunity weights}
 with rows as types, columns as subcommunities, and elements containing
 weights of types within a subcommunity}
 
-\item{\code{dat_ID}}{object of class \code{character} denoting the type of diversity
+\item{\code{dat_id}}{object of class \code{character} denoting the type of diversity
 being calculated. This can be "naive", "genetic", "taxonomic", and so on}
 
 \item{\code{raw_abundance}}{[Phylogenetic] two-dimensional \code{matrix} of mode

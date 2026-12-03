@@ -1,8 +1,8 @@
 Package: rdiversity
 Type: Package
 Title: Measurement and Partitioning of Similarity-Sensitive Biodiversity
-Version: 2.3.0
-Date: 2026-07-15
+Version: 2.4.0
+Date: 2026-12-03
 Authors@R: c(person("Sonia", "Mitchell", email = "sonia.mitchell@glasgow.ac.uk",
                   role = c("aut"), comment = c(ORCID = "0000-0003-1536-2066")),
              person("Richard", "Reeve", email = "richard.reeve@glasgow.ac.uk",
@@ -36,9 +36,12 @@ Collate:
     'ancestral_nodes.R'
     'bits.R'
     'chainsaw.R'
+    'check_matrix_size.R'
     'check_partition.R'
     'check_phypartition.R'
     'check_similarity.R'
+    'check_tax_distance.R'
+    'check_taxonomy.R'
     'class-distance.R'
     'class-metacommunity.R'
     'class-powermean.R'
@@ -48,6 +51,7 @@ Collate:
     'similarity.R'
     'dist2sim.R'
     'distance.R'
+    'div_type.R'
     'metadiv.R'
     'subdiv.R'
     'metacommunity.R'
@@ -58,6 +62,7 @@ Collate:
     'genevec.R'
     'hs_parameters.R'
     'inddiv.R'
+    'match_types.R'
     'melt_matrix.R'
     'phy2branch.R'
     'phy2dist.R'
@@ -71,10 +76,8 @@ Collate:
     'smatrix.R'
     'summarise.R'
     'tax2dist.R'
-    'taxfac.R'
-    'taxid.R'
-    'taxmask.R'
-    'taxvec.R'
+    'tax_groups.R'
+    'tax_ordinariness.R'
     'tbar.R'
     'zmatrix.R'
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

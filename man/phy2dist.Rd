@@ -11,14 +11,21 @@ phy2dist(tree, precompute_dist = TRUE)
 
 \item{precompute_dist}{object of class \code{logical} or \code{numeric}.
 When TRUE (by default) a distance matrix is generated and stored in slot
-\code{distance}, when FALSE no distance matrix is generated, and when numeric
-a distance matrix is generated until the number of species exceeds the
-defined value.}
+\code{distance}, and when numeric a distance matrix is generated until the
+number of species exceeds the defined value. \code{phy2dist()} cannot work
+without a distance matrix, so FALSE is an error, and so is a tree with more
+species than a numeric value. When it is not set, a tree of more than
+10,000 species is an error because of its size. TRUE generates a distance
+matrix of any size.}
 }
 \value{
-\code{phy2sim(x)} returns an object of class \code{distance}
+\code{phy2dist()} returns an object of class \code{distance}
 containing a \code{matrix} of pairwise tip-to-tip distances.
 }
 \description{
 Converts any \code{phylo} object to a matrix of pairwise tip-to-tip distances.
+}
+\details{
+The distances are calculated by the \code{ape} package, which has to be
+installed. It does not have to be attached.
 }

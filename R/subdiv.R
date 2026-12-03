@@ -75,14 +75,14 @@ setMethod(
     # Output
     param <- data@similarity_parameters
     cbind.data.frame(
+      div_type = div_type(data@dat_id),
       measure = data@measure,
-      q = output$Var2,
+      q = rep(qs, each = ncol(data@results)),
       type_level = "types",
       type_name = "",
       partition_level = "subcommunity",
       partition_name = output$Var1,
       diversity = output$value,
-      dat_id = data@dat_id,
       transformation = param$transform,
       normalised = param$normalise,
       k = param$k,
@@ -115,14 +115,14 @@ setMethod(
     # Output
     param <- data@similarity_parameters
     cbind.data.frame(
+      div_type = div_type(data@dat_id),
       measure = data@measure,
-      q = output$Var2,
+      q = rep(qs, each = ncol(data@results)),
       type_level = "types",
       type_name = "",
       partition_level = "subcommunity",
       partition_name = output$Var1,
       diversity = output$value,
-      dat_id = data@dat_id,
       transformation = param$transform,
       normalised = param$normalise,
       k = param$k,

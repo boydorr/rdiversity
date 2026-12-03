@@ -23,3 +23,6 @@
 ^check$
 ^.*\.Rcheck$
 ^CRAN-SUBMISSION$
+^PLAN\.md$
+^TODO\.md$
+^claude-plans$
