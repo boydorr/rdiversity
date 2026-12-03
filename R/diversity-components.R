@@ -30,7 +30,7 @@
 #'
 raw_alpha <- function(meta) {
   results <- 1 / meta@ordinariness
-  powermean(results, meta, "raw alpha")
+  powermean(results, meta, "RawAlpha")
 }
 
 
@@ -79,7 +79,7 @@ norm_alpha <- function(meta) {
   colnames(ordinariness.bar) <- colnames(meta@type_abundance)
   results <- 1 / ordinariness.bar
 
-  powermean(results, meta, "normalised alpha")
+  powermean(results, meta, "NormalisedAlpha")
 }
 
 
@@ -115,7 +115,7 @@ norm_alpha <- function(meta) {
 #'
 raw_rho <- function(meta) {
   results <- rowSums(meta@ordinariness, na.rm = TRUE) / meta@ordinariness
-  powermean(results, meta, "raw rho")
+  powermean(results, meta, "RawRho")
 }
 
 
@@ -163,7 +163,7 @@ norm_rho <- function(meta) {
   }
   colnames(ordinariness.bar) <- colnames(meta@type_abundance)
   results <- rowSums(meta@ordinariness, na.rm = TRUE) / ordinariness.bar
-  powermean(results, meta, "normalised rho")
+  powermean(results, meta, "NormalisedRho")
 }
 
 
@@ -200,7 +200,7 @@ norm_rho <- function(meta) {
 raw_beta <- function(meta) {
   rho <- rowSums(meta@ordinariness, na.rm = TRUE) / meta@ordinariness
   results <- 1 / rho
-  relativeentropy(results, meta, "raw beta")
+  relativeentropy(results, meta, "RawBeta")
 }
 
 
@@ -249,7 +249,7 @@ norm_beta <- function(meta) {
   colnames(ordinariness.bar) <- colnames(meta@type_abundance)
   normalised.rho <- rowSums(meta@ordinariness, na.rm = TRUE) / ordinariness.bar
   results <- 1 / normalised.rho
-  relativeentropy(results, meta, "normalised beta")
+  relativeentropy(results, meta, "NormalisedBeta")
 }
 
 
@@ -296,5 +296,5 @@ raw_gamma <- function(meta) {
   row.names(results) <- row.names(meta@type_abundance)
   results <- as.matrix(results)
 
-  powermean(results, meta, "gamma")
+  powermean(results, meta, "Gamma")
 }

@@ -1,4 +1,4 @@
-# rdiversity 2.3.1
+# rdiversity 2.4.0
 
 * `dist2sim()` now gives a similarity of 1, not `NaN`, when every distance is zero
   and `normalise = TRUE`: types no distance apart are as similar as a type is to
@@ -41,6 +41,14 @@
   name where both have names. The same names in another order are matched, with a
   warning, and names that differ are an error. The types were paired by position,
   whatever their names
+* The `measure` column of a result now names the measures as Diversity.jl does:
+  "RawAlpha", "NormalisedAlpha", "RawBeta", "NormalisedBeta", "RawRho",
+  "NormalisedRho" and "Gamma", where it had "raw alpha" and so on
+* The `dat_id` column of a result is now `div_type`, and is the first column, as in
+  Diversity.jl. The slot and the argument of that name are unchanged
+* The `type_name` and `partition_name` columns of a result are now always character.
+  They were factors, or numbers where the names looked like numbers or were missing.
+  The `q` column of `subdiv()` and `metadiv()` now holds the orders exactly as given
 * The citation of the package now gives its current version, and slips in the
   README and in three help pages are corrected
 * `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with

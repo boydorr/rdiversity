@@ -37,7 +37,7 @@ test_that("subdiv() returns expected values", {
       c = c(8 / 3, 8, NaN)
     ))
   )
-  expect_equal(raw_alpha@measure, "raw alpha")
+  expect_equal(raw_alpha@measure, "RawAlpha")
   expect_equal(
     raw_alpha@type_abundance,
     as.matrix(data.frame(
