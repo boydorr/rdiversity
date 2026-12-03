@@ -20,7 +20,7 @@ test_that("inddiv() on a powermean returns one row per type x subcommunity x q",
   # Ground-truth gamma ordinariness values at q = 0
   expect_equivalent(
     inddiv(raw_gamma(meta), 0)$diversity,
-    c(4 / 3, 4, 4 / 3, 0, 4 / 3, 4)
+    c(4 / 3, 4, 4 / 3, 4, 4 / 3, 4)
   )
 })
 

@@ -114,7 +114,7 @@ norm_alpha <- function(meta) {
 #' metadiv(r, 1)
 #'
 raw_rho <- function(meta) {
-  results <- rowSums(meta@ordinariness, na.rm = TRUE) / meta@ordinariness
+  results <- rowSums(meta@ordinariness) / meta@ordinariness
   powermean(results, meta, "RawRho")
 }
 
@@ -162,7 +162,7 @@ norm_rho <- function(meta) {
     ordinariness.bar <- as.matrix(t(ordinariness.bar))
   }
   colnames(ordinariness.bar) <- colnames(meta@type_abundance)
-  results <- rowSums(meta@ordinariness, na.rm = TRUE) / ordinariness.bar
+  results <- rowSums(meta@ordinariness) / ordinariness.bar
   powermean(results, meta, "NormalisedRho")
 }
 
@@ -198,7 +198,7 @@ norm_rho <- function(meta) {
 #' metadiv(b, 1)
 #'
 raw_beta <- function(meta) {
-  rho <- rowSums(meta@ordinariness, na.rm = TRUE) / meta@ordinariness
+  rho <- rowSums(meta@ordinariness) / meta@ordinariness
   results <- 1 / rho
   relativeentropy(results, meta, "RawBeta")
 }
@@ -247,7 +247,7 @@ norm_beta <- function(meta) {
     ordinariness.bar <- as.matrix(t(ordinariness.bar))
   }
   colnames(ordinariness.bar) <- colnames(meta@type_abundance)
-  normalised.rho <- rowSums(meta@ordinariness, na.rm = TRUE) / ordinariness.bar
+  normalised.rho <- rowSums(meta@ordinariness) / ordinariness.bar
   results <- 1 / normalised.rho
   relativeentropy(results, meta, "NormalisedBeta")
 }
@@ -283,18 +283,11 @@ norm_beta <- function(meta) {
 #' metadiv(g, 1)
 #'
 raw_gamma <- function(meta) {
-  results <- rowSums(meta@ordinariness, na.rm = TRUE)
-  results[results == 0] <- NaN
-  results <- 1 / results
-  N <- nrow(meta@type_abundance)
-
-  results <- apply(meta@type_abundance, 2, function(x) {
-    tmp <- rep(0, N)
-    tmp[which(x != 0)] <- results[which(x != 0)]
-    tmp
-  })
-  row.names(results) <- row.names(meta@type_abundance)
-  results <- as.matrix(results)
+  # The value of a type is the same in every subcommunity
+  results <- matrix(1 / rowSums(meta@ordinariness),
+    nrow = nrow(meta@type_abundance), ncol = ncol(meta@type_abundance),
+    dimnames = dimnames(meta@type_abundance)
+  )
 
   powermean(results, meta, "Gamma")
 }

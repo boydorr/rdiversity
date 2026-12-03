@@ -185,10 +185,6 @@ setMethod(
       type_weights <- apply(type_abundance, 2, function(x) x / sum(x))
       Zp.j <- Z %*% type_abundance
 
-      # Mark all of the species that have nothing similar as NaNs
-      # because diversity of an empty group is undefined
-      Zp.j[Zp.j == 0] <- NaN
-
       if (!is.matrix(type_weights)) {
         type_weights <- t(as.matrix(type_weights))
         row.names(type_weights) <- row.names(type_abundance)
@@ -234,10 +230,6 @@ setMethod(
         similarity@components$tax_groups <- groups[matched, , drop = FALSE]
       }
       Zp.j <- tax_ordinariness(similarity, type_abundance)
-
-      # Mark all of the species that have nothing similar as NaNs
-      # because diversity of an empty group is undefined
-      Zp.j[Zp.j == 0] <- NaN
 
       if (!is.matrix(type_weights)) {
         type_weights <- t(as.matrix(type_weights))

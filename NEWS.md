@@ -49,6 +49,11 @@
 * The `type_name` and `partition_name` columns of a result are now always character.
   They were factors, or numbers where the names looked like numbers or were missing.
   The `q` column of `subdiv()` and `metadiv()` now holds the orders exactly as given
+* `inddiv()` now gives a type that is absent from a subcommunity the values that the
+  formulas give, as Diversity.jl does: `Inf` for alpha and rho and 0 for beta where
+  nothing like it is there, and its own value for gamma. They were `NaN`, and 0 for
+  gamma. Subcommunity and metacommunity values are unchanged
+* The `ordinariness` of a metacommunity now holds 0 where it held `NaN`
 * The citation of the package now gives its current version, and slips in the
   README and in three help pages are corrected
 * `tax2dist()` now needs `tax_distance` to list the levels from the lowest up, with
